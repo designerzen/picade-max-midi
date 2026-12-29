@@ -1,0 +1,96 @@
+name: Build
+
+on:
+  workflow_dispatch:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Firmware
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          path: project
+
+      - uses: actions/checkout@v6
+        with:
+          repository: raspberrypi/pico-sdk
+          ref: 2.3.0
+          path: pico-sdk
+
+      - name: Fetch TinyUSB
+        run: git -C pico-sdk submodule update --init --depth 1 lib/tinyusb
+
+      - name: Install toolchain
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y gcc-arm-none-eabi libnewlib-arm-none-eabi libstdc++-arm-none-eabi-newlib
+
+      - name: Test
+        run: |
+          cmake -S project/tests -B build/tests
+          cmake --build build/tests
+          ctest --test-dir build/tests --output-on-failure
+
+      - name: Build firmware
+        run: |
+          cmake -S project/firmware -B build/firmware -DCMAKE_BUILD_TYPE=Release -DPICO_SDK_PATH="$GITHUB_WORKSPACE/pico-sdk"
+          cmake --build build/firmware --parallel
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: picade-max-midi
+          path: build/firmware/picade-max-midi.uf2
+          if-no-files-found: error
+
+  pages:
+    name: Website
+    needs: build
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    concurrency:
+      group: github-pages
+      cancel-in-progress: false
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v6
+
+      # The site serves the firmware itself, because downloading a workflow
+      # artifact needs a GitHub account and artifacts expire.
+      - uses: actions/download-artifact@v4
+        with:
+          name: picade-max-midi
+          path: site/firmware
+
+      - name: Describe the build
+        working-directory: site/firmware
+        run: |
+          jq -n \
+            --arg commit "$GITHUB_SHA" \
+            --arg date "$(date -u +%FT%TZ)" \
+            --arg run "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" \
+            --arg sha256 "$(sha256sum picade-max-midi.uf2 | cut -d' ' -f1)" \
+            '{$commit, $date, $run, $sha256}' | tee build.json
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: site
+
+      - name: Deploy
+        id: deployment
+        uses: actions/deploy-pages@v4

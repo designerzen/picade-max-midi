@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Test · Picade Max MIDI</title>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+  .players { display: grid; grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr)); gap: 1rem 2.5rem; }
+  .pads { display: grid; grid-template-columns: repeat(5, 1fr); gap: .5rem; }
+  .pad { aspect-ratio: 1; padding: 0; border: 3px solid var(--line); border-radius: 50%; font-size: .8rem; line-height: 1.2; }
+  .pad small { display: block; opacity: .75; }
+  .pad.seen { border-color: var(--colour); }
+  .pad.on { background: var(--colour); color: #fff; text-shadow: 0 0 3px #000, 0 0 3px #000; }
+  .dial { display: grid; grid-template-columns: max-content minmax(4rem, 20rem) 6.5rem; gap: .4rem 1rem; align-items: center; }
+  meter { width: 100%; }
+  #log { height: 12rem; overflow: auto; margin: 0; padding: .5rem .75rem; background: var(--card); border: 1px solid var(--line); border-radius: 8px; font: .85rem/1.5 ui-monospace, Consolas, monospace; }
+</style>
+</head>
+<body>
+<nav><a href="../">Picade Max MIDI</a><a href="./" aria-current="page">Test</a><a href="../configure/">Configure</a></nav>
+<h1>Test and play</h1>
+<p>Check every button, light and the dial, and hear them straight away with the built-in synth. Plug in a board running the <a href="../#install">MIDI firmware</a>, then connect.</p>
+<div class="bar">
+  <span id="status" role="status">Not connected</span>
+  <label><input type="checkbox" id="sound" checked> Sound</label>
+  <button id="chase" disabled>Run light test</button>
+  <button id="connect" class="primary">Connect</button>
+</div>
+<main id="main" hidden>
+  <h2>Buttons</h2>
+  <p><b id="count"></b> Press each one on the cabinet: its outline stays coloured once it has worked. Click a button here to light the real one.</p>
+  <div class="players">
+    <section><h3>Player 1</h3><div class="pads"></div></section>
+    <section><h3>Player 2</h3><div class="pads"></div></section>
+  </div>
+  <h2>Dial</h2>
+  <p>Turn it to move a value, and press it to change mode. Nothing moves here in velocity or transpose mode, because those only change the notes that follow.</p>
+  <div class="dial">
+    <span>Pitch bend</span><meter id="bend" min="-8192" max="8191" value="0" aria-label="Pitch bend"></meter><span id="bend-text">0</span>
+    <span>Control change</span><meter id="cc" min="0" max="127" value="0" aria-label="Control change"></meter><span id="cc-text">0</span>
+  </div>
+  <h2>Messages</h2>
+  <pre id="log" tabindex="0" aria-label="MIDI messages, newest first"></pre>
+</main>
+<script type="module">
+import { CONTROL_NAMES, connectBoard, controlName, noteName, toHex } from '../assets/picade-midi.js';
+
+const $ = (id) => document.getElementById(id);
+const status = (text) => { $('status').textContent = text; };
+const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+let board = null;
+let controls = [];
+let pads = [];
+let audio = null;
+let speaker = null;
+let bend = 0;  // Semitones
+const voices = new Map();
+
+function startAudio() {
+  if (!audio) {
+    audio = new AudioContext({ latencyHint: 'interactive' });
+    // Many buttons held together would otherwise clip.
+    speaker = new DynamicsCompressorNode(audio);
+    speaker.connect(audio.destination);
+  }
+  audio.resume();
+}
+
+function noteOff(key) {
+  const voice = voices.get(key);
+  if (!voice) return;
+  voice.gain.gain.setTargetAtTime(0, audio.currentTime, 0.05);
+  voice.oscillator.stop(audio.currentTime + 0.4);
+  voices.delete(key);
+}
+
+function noteOn(key, note, velocity) {
+  noteOff(key);
+  if (!$('sound').checked) return;
+  const frequency = 440 * 2 ** ((note - 69) / 12);
+  const oscillator = new OscillatorNode(audio, { type: 'triangle', frequency, detune: bend * 100 });
+  const gain = new GainNode(audio, { gain: 0 });
+  gain.gain.setTargetAtTime(0.3 * velocity / 127, audio.currentTime, 0.004);
+  oscillator.connect(gain).connect(speaker);
+  oscillator.start();
+  voices.set(key, { oscillator, gain });
+}
+
+function silence() { for (const key of [...voices.keys()]) noteOff(key); }
+
+function log(text) {
+  $('log').prepend(`${text}\n`);
+  while ($('log').childNodes.length > 200) $('log').lastChild.remove();
+}
+
+function countSeen() {
+  const seen = pads.filter((pad) => pad.classList.contains('seen')).length;
+  $('count').textContent = `${seen} of ${pads.length} tested.`;
+}
+
+function onMessage(type, channel, data1, data2) {
+  const place = `channel ${channel + 1}`;
+  if (type === 0x90 || type === 0x80) {
+    const on = type === 0x90 && data2 > 0;
+    const key = channel * 128 + data1;
+    if (on) noteOn(key, data1, data2);
+    else noteOff(key);
+    const names = [];
+    controls.forEach((control, id) => {
+      if (control.channel !== channel || control.note !== data1) return;
+      names.push(controlName(id));
+      pads[id]?.classList.toggle('on', on);
+      pads[id]?.classList.add('seen');
+    });
+    countSeen();
+    const source = names.join(', ') || 'transposed, or the dial';
+    log(`Note ${on ? 'on ' : 'off'} ${data1} ${noteName(data1)}${on ? `, velocity ${data2}` : ''}, ${place} (${source})`);
+  } else if (type === 0xe0) {
+    const value = (data1 | (data2 << 7)) - 8192;
+    bend = value / 8192 * 2;
+    for (const { oscillator } of voices.values()) oscillator.detune.value = bend * 100;
+    $('bend').value = value;
+    $('bend-text').textContent = value;
+    log(`Pitch bend ${value}, ${place}`);
+  } else if (type === 0xb0) {
+    $('cc').value = data2;
+    $('cc-text').textContent = `${data2} (CC ${data1})`;
+    log(`CC ${data1} = ${data2}, ${place}`);
+  }
+}
+
+async function flash({ channel, note }, ms) {
+  const target = board;
+  target.note(channel, note, 127);
+  await wait(ms);
+  if (board === target) target.note(channel, note, 0);
+}
+
+function showPads() {
+  const grids = document.querySelectorAll('.pads');
+  grids.forEach((grid) => grid.replaceChildren());
+  pads = controls.map((control, id) => {
+    const pad = document.createElement('button');
+    pad.className = 'pad';
+    pad.style.setProperty('--colour', toHex(control));
+    const note = document.createElement('small');
+    note.textContent = noteName(control.note);
+    pad.append(CONTROL_NAMES[id % CONTROL_NAMES.length], note);
+    pad.setAttribute('aria-label', `Light ${controlName(id)}`);
+    pad.onclick = () => flash(control, 400);
+    grids[id < CONTROL_NAMES.length ? 0 : 1].append(pad);
+    return pad;
+  });
+  countSeen();
+}
+
+function disconnect(text) {
+  board?.close();
+  board = null;
+  silence();
+  $('main').hidden = true;
+  $('chase').disabled = true;
+  status(text);
+}
+
+$('connect').onclick = async () => {
+  disconnect('Connecting…');
+  startAudio();
+  try {
+    board = await connectBoard({ onMessage, onGone: () => disconnect('The board was unplugged') });
+    controls = await board.getControls();
+    showPads();
+    $('main').hidden = false;
+    $('chase').disabled = false;
+    status('Connected. Press some buttons!');
+  } catch (error) {
+    disconnect(error.message);
+  }
+};
+
+$('sound').onchange = () => { if (!$('sound').checked) silence(); };
+
+$('chase').onclick = async () => {
+  const target = board;
+  $('chase').disabled = true;
+  for (const control of controls) {
+    if (board !== target) return;
+    await flash(control, 120);
+  }
+  if (board === target) $('chase').disabled = false;
+};
+</script>
+</body>
+</html>
