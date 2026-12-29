@@ -15,9 +15,11 @@ constexpr uint MUX_PIN_COUNT = 5;
 constexpr uint INPUT_FIRST_PIN = 5;
 constexpr uint INPUT_PIN_COUNT = 8;
 
-constexpr uint ENCODER_PUSH_PIN = 26;  // ADC0
-constexpr uint ENCODER_B_PIN = 27;     // ADC1
-constexpr uint ENCODER_A_PIN = 28;     // ADC2
+// Measured on a board: the header's ADC labels are one lower than the RP2040's
+// ADC channels.
+constexpr uint ENCODER_PUSH_PIN = 29;  // Labelled ADC2
+constexpr uint ENCODER_A_PIN = 28;     // Labelled ADC1
+constexpr uint ENCODER_B_PIN = 27;     // Labelled ADC0
 
 constexpr int8_t ENCODER_TRANSITIONS[16] = {
      0, -1,  1,  0,

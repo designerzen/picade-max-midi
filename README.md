@@ -47,16 +47,24 @@ supplies, so many bright buttons at once will dim together.
 
 ## Dial
 
-Wire a passive rotary encoder to the header labelled `G, ADC2, ADC1, ADC0, 3V3`:
+Unplug USB, then wire a passive rotary encoder to the header beside the USB
+socket, labelled `⊖, ADC2, ADC1, ADC0, 3V3`:
 
-| Encoder | Header |
-|-|-|
-| Common | `G` |
-| A | `ADC2` (GPIO 28) |
-| B | `ADC1` (GPIO 27) |
-| Push switch | `ADC0` (GPIO 26) |
+![Dial wiring: black to ground, red to ADC2, yellow to ADC1, blue to ADC0, and 3V3 empty](site/assets/dial-wiring.svg)
 
-Leave `3V3` disconnected.
+| Encoder | Header | Wire in the diagram |
+|-|-|-|
+| Common | `⊖` (ground) | Black |
+| Push switch | `ADC2` (GPIO 29) | Red |
+| A | `ADC1` (GPIO 28) | Yellow |
+| B | `ADC0` (GPIO 27) | Blue |
+
+Leave `3V3` empty: a wire there can short the board's power to ground. The
+colours are for Pimoroni's Picade Max Encoder on a 4-pin JST-SH cable with
+black, red, blue and yellow wires. Other cables and encoders may differ.
+
+The GPIO numbers were measured on a board. The header's labels are one lower
+than the RP2040's own ADC channel numbers.
 
 Press the dial to move to the next mode. The buttons flash and the board's LED
 changes to the mode's colour. Hold the dial for 0.6 seconds to reset the

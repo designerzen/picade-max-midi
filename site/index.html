@@ -14,6 +14,7 @@
   .steps > section { border-top: 1px solid var(--line); margin-top: 2.5rem; }
   .steps > section > h2 { counter-increment: step; margin-top: 1.5rem; }
   .steps > section > h2::before { content: counter(step) ". "; color: var(--p2); }
+  .diagram { display: block; width: 100%; max-width: 40rem; height: auto; margin: 1rem 0; }
   details { border-bottom: 1px solid var(--line); max-width: 44rem; }
   summary { cursor: pointer; font-weight: 600; padding: .5rem 0; }
 </style>
@@ -66,17 +67,19 @@
   <h3>Lights</h3>
   <p>Chain the Plasma boards together, <b>OUT</b> of one to <b>IN</b> of the next, and connect the first board's <b>IN</b> to the Plasma connector on the controller. Any order works. Then open <a href="configure/">Configure</a> and use <b>Start matching</b> to tell the board which light belongs to which button.</p>
   <h3>Dial</h3>
-  <p>Connect the encoder to the header labelled <code>G, ADC2, ADC1, ADC0, 3V3</code>. Go by the labels on both boards, not by wire colour or position.</p>
+  <p>Connect the encoder to the header beside the USB socket, labelled <code>⊖, ADC2, ADC1, ADC0, 3V3</code>.</p>
+  <img class="diagram" src="assets/dial-wiring.svg" width="760" height="600" alt="Dial wiring, from the pin beside the USB socket: black to ground, red to ADC2, yellow to ADC1, blue to ADC0, and 3V3 empty.">
   <table>
-    <thead><tr><th>Encoder</th><th>Controller</th></tr></thead>
+    <thead><tr><th>Encoder</th><th>Controller</th><th>Wire</th></tr></thead>
     <tbody>
-      <tr><td>Common or ground</td><td><code>G</code></td></tr>
-      <tr><td>A</td><td><code>ADC2</code></td></tr>
-      <tr><td>B</td><td><code>ADC1</code></td></tr>
-      <tr><td>Push switch</td><td><code>ADC0</code></td></tr>
-      <tr><td>Leave unconnected</td><td><code>3V3</code></td></tr>
+      <tr><td>Common or ground</td><td><code>⊖</code></td><td>Black</td></tr>
+      <tr><td>Push switch</td><td><code>ADC2</code></td><td>Red</td></tr>
+      <tr><td>A</td><td><code>ADC1</code></td><td>Yellow</td></tr>
+      <tr><td>B</td><td><code>ADC0</code></td><td>Blue</td></tr>
+      <tr><td>Leave empty</td><td><code>3V3</code></td><td>None</td></tr>
     </tbody>
   </table>
+  <p><b>Never connect a wire to <code>3V3</code></b>, even a red one, as it can short the board's power to ground. The colours are for Pimoroni's dial on a 4-pin JST-SH cable with black, red, blue and yellow wires. Other cables and encoders may differ, so go by their labels or datasheet.</p>
   <p>Press the dial to move to the next mode. The buttons flash the mode's colour. Hold the dial to reset that mode.</p>
   <table>
     <thead><tr><th>Mode</th><th>Colour</th><th>Turning it</th></tr></thead>
@@ -126,6 +129,7 @@
   <details><summary>The page cannot find the board</summary><p>Use Chrome, Edge or Firefox on a computer. Close music software and other tabs using the board, unplug it, plug it back in and connect again. If you blocked MIDI access, allow it in the browser's site settings.</p></details>
   <details><summary>The wrong button lights up</summary><p>Lights are numbered in the order they are chained. Use <b>Start matching</b> in <a href="configure/">Configure</a>.</p></details>
   <details><summary>There are no lights at all</summary><p>Run the light test on the <a href="test/">test page</a>. If nothing lights, check that the chain starts at an <b>IN</b> connector. If only the first few light, check the cable after the last one that works.</p></details>
+  <details><summary>The dial does nothing</summary><p>Check that the ground wire is on <code>⊖</code>, the pin nearest the USB socket, and that <code>3V3</code> is empty. In velocity and transpose modes, turning the dial changes the next notes and sends nothing itself.</p></details>
   <details><summary>The dial turns the wrong way</summary><p>Turn on <b>Reverse dial</b> in <a href="configure/">Configure</a>.</p></details>
   <details><summary>All the notes are too high or too low</summary><p>The dial may have transposed them. Press it until the buttons flash orange, then hold it for a second. Unplugging the board also resets it.</p></details>
   <details><summary>I want my gamepad back</summary><p>Install <a href="https://github.com/pimoroni/picade-max-input/releases">Pimoroni's original firmware</a> the same way.</p></details>

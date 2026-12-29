@@ -124,7 +124,8 @@ export async function connectBoard({ onMessage, onGone }) {
     await Promise.all([input.open(), output.open()]).catch(() => {
       throw new Error('The board is in use. Close other music software and pages, then try again.');
     });
-    const { version } = await board.info();
+    // Windows sometimes drops the first message after opening a port.
+    const { version } = await board.info().catch(() => board.info());
     if (version !== PROTOCOL_VERSION) {
       throw new Error('This page does not match the firmware version. Install the latest firmware.');
     }
