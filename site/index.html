@@ -10,49 +10,54 @@
 <meta property="og:type" content="website">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%231e2028'/><circle cx='11' cy='16' r='5' fill='%2338bdf8'/><circle cx='21' cy='16' r='5' fill='%23ff6b9e'/></svg>">
 <link rel="stylesheet" href="assets/style.css">
-<style>
-  .hero { padding: var(--space-4) 0 var(--space-2); }
-  .lead { font-size: 1.15rem; color: var(--ink-secondary); max-width: 42rem; }
-  .actions { display: flex; flex-wrap: wrap; gap: var(--space-3); margin: var(--space-4) 0; }
-  .actions .button { padding: .6rem 1.25rem; }
-  .steps { counter-reset: step; }
-  .steps > section { border-top: 1px solid var(--border-subtle); margin-top: var(--space-12); }
-  .steps > section > h2 { counter-increment: step; margin-top: var(--space-6); }
-  .steps > section > h2::before { content: counter(step) ". "; color: var(--accent-p2); }
-  .diagram { display: block; width: 100%; max-width: 48rem; height: auto; margin: var(--space-4) 0; border-radius: var(--radius-lg); }
-  details { border-bottom: 1px solid var(--border-subtle); max-width: 46rem; }
-  summary { cursor: pointer; font-weight: 600; padding: .6rem 0; }
-</style>
+<link rel="stylesheet" href="assets/guide.css">
 </head>
 <body>
-<nav>
+<nav aria-label="Main">
   <a href="./" aria-current="page">Picade Max MIDI</a>
-  <a href="test/">Test</a>
+  <a href="test/">Test &amp; Play</a>
   <a href="configure/">Configure</a>
-  <a href="https://github.com/designerzen/picade-max-midi">Source</a>
 </nav>
-
 <header class="hero">
-  <h1>Play music with arcade buttons</h1>
-  <p class="lead">Class-compliant USB-MIDI firmware for Pimoroni's Picade Max USB Controller. Arcade buttons play notes, your music lights the Plasma LEDs, and a rotary dial controls pitch bend, velocity, CC, or transpose.</p>
-  <div class="actions">
-    <a class="button primary" href="firmware/picade-max-midi.uf2" download>Download firmware</a>
-    <a class="button" href="#install">How to install</a>
-    <a class="button" href="test/">Test &amp; Play</a>
-    <a class="button" href="configure/">Configure</a>
+  <div>
+    <small>USB–MIDI / SETUP GUIDE</small>
+    <h1>Arcade buttons.<br><em>Musical notes.</em></h1>
+    <p>Turn your Picade Max USB Controller into an instrument. Start with one button, then add lights and a dial.</p>
+    <div class="actions">
+      <a class="button primary" href="#parts">Start setup ↓</a>
+      <a href="firmware/picade-max-midi.uf2" download>Download UF2</a>
+    </div>
   </div>
-  <p class="dim" id="build"><span class="badge ok">Class-compliant USB-MIDI</span> You can switch back to Pimoroni's gamepad firmware at any time.</p>
+  <img src="assets/arcade.svg" width="420" height="320" alt="">
 </header>
-
-<main class="steps">
+<div class="layout">
+<aside aria-label="Guide chapters">
+  <small>ON THIS PAGE</small>
+  <a href="#parts">01　Parts</a>
+  <a href="#install">02　Firmware</a>
+  <a href="#wire">03　Button wiring</a>
+  <a href="#test">04　First note</a>
+  <hr>
+  <a href="#extras">Plasma lights</a>
+  <a href="#dial">Rotary dial</a>
+  <a href="#modes">Dial modes</a>
+  <a href="#configure">Button mapping</a>
+  <a href="#create">DAW setup</a>
+  <a href="#help">Troubleshooting</a>
+  <a href="#downloads">Downloads</a>
+</aside>
+<main>
 <section id="parts">
-  <h2>Get the parts</h2>
+  <h2>What you’ll need</h2>
   <ul>
     <li><b><a href="https://shop.pimoroni.com/products/picade-max-usb-controller">Picade Max USB Controller</a></b>: the board. The complete <a href="https://shop.pimoroni.com/products/picade-max">Picade Max</a> cabinet has one inside.</li>
     <li><b>Arcade buttons</b>: up to 30, plus up to two 4-way joysticks (38 inputs total). Start with just one.</li>
     <li><b>A USB-C data cable.</b> Charge-only cables will not work.</li>
-    <li><b>Optional lights</b>: <a href="https://shop.pimoroni.com/products/picade-plasma-kit-illuminated-arcade-buttons">Picade Plasma</a> illuminated buttons (up to 32 daisy-chained).</li>
-    <li><b>Optional dial</b>: the <a href="https://shop.pimoroni.com/products/picade-max-encoder">Picade Max Encoder</a>, or any passive quadrature rotary encoder with push switch.</li>
+  </ul>
+  <h3>Optional extras</h3>
+  <ul>
+    <li><b>Lights</b>: <a href="https://shop.pimoroni.com/products/picade-plasma-kit-illuminated-arcade-buttons">Picade Plasma</a> illuminated buttons (up to 32 daisy-chained).</li>
+    <li><b>Dial</b>: the <a href="https://shop.pimoroni.com/products/picade-max-encoder">Picade Max Encoder</a>, or any passive quadrature rotary encoder with push switch.</li>
   </ul>
 </section>
 
@@ -61,32 +66,43 @@
   <ol>
     <li><a href="firmware/picade-max-midi.uf2" download>Download <code>picade-max-midi.uf2</code></a>.</li>
     <li>Connect the board to your computer by USB-C.</li>
-    <li>On the board, hold <kbd>RESET</kbd>, press <kbd>BOOT</kbd>, then release both. A drive called <code>RPI-RP2</code> appears.</li>
+    <li>On the board, hold <kbd>RESET</kbd>, hold <kbd>BOOT</kbd>, then release <kbd>RESET</kbd> before <kbd>BOOT</kbd>. A drive called <code>RPI-RP2</code> appears.</li>
     <li>Copy the UF2 file onto that drive. The board restarts automatically and the drive disappears.</li>
   </ol>
   <p>No drivers are needed. The board appears as a USB-MIDI instrument called <b>Picade Max MIDI</b>.</p>
 </section>
 
-<section id="test">
-  <h2>Press a button, hear a note</h2>
-  <p>Connect a button across its own <code>COM</code> and <code>NO</code> terminals to any button pair on the board, open the test page, and choose <b>Connect</b>. The page includes a built-in drum kit and synth, so you need no other software.</p>
-  <p><a class="button primary" href="test/">Open the test page</a></p>
+<section id="wire">
+  <h2>Wire one button</h2>
+  <div class="callout warn"><strong>Unplug USB before changing any wiring.</strong></div>
+  <p>Connect the switch’s <b>COM</b> and <b>NO</b> terminals to the two pins of a single button input. Both wires go to that pair. Leave ground and <b>NC</b> unused.</p>
+  <a class="figure" href="assets/button-plasma-wiring.svg"><img class="diagram" src="assets/button-plasma-wiring.svg" width="920" height="560" alt="Complete wiring overview showing the rotary dial header with 3V3 empty, an arcade button microswitch wired across COM and NO to its own button pair, and Plasma lights daisy-chained IN to OUT."><span>Open full-size diagram ↗</span></a>
+
 </section>
-
+<section id="test">
+  <h2>Play your first note</h2>
+  <ol>
+    <li>Reconnect USB. Open Test &amp; Play in desktop Chrome, Edge or Firefox.</li>
+    <li>Choose <b>Connect</b> and allow MIDI access. Select a synth sound.</li>
+    <li>Press and release the button. Look for one Note On followed by one Note Off.</li>
+  </ol>
+  <a class="button primary" href="test/">Open Test &amp; Play ↗</a>
+  <p>No response? <a href="#help">Check the connection</a>.</p>
+</section>
 <section id="extras">
-  <h2>Wire buttons, lights, and a dial</h2>
-  <div class="callout warn">
-    <strong>Unplug USB before wiring</strong>
-    Always disconnect the USB-C cable before connecting, removing, or moving any wires on the board.
-  </div>
-  <img class="diagram" src="assets/button-plasma-wiring.svg" width="920" height="560" alt="Complete wiring overview showing the rotary dial header with 3V3 empty, an arcade button microswitch wired across COM and NO to its own button pair, and Plasma lights daisy-chained IN to OUT.">
+  <small>OPTIONAL HARDWARE</small>
+  <h2>Plasma lights</h2>
+  <p><b>Unplug USB.</b> Follow the arrows along the cable.</p>
+  <div class="chain">Plasma → IN [1] OUT → IN [2] OUT → …</div>
+  <p>Chain the Plasma boards together, <b>OUT</b> of one to <b>IN</b> of the next, and connect the first board's <b>IN</b> to the Plasma connector on the controller. Reconnect USB. Use <b>Start matching</b> in <a href="configure/">Configure</a> to pair each light with its button, then choose <b>Save to board</b>.</p>
 
-  <h3>Plasma lights</h3>
-  <p>Chain the Plasma boards together, <b>OUT</b> of one to <b>IN</b> of the next, and connect the first board's <b>IN</b> to the Plasma connector on the controller. Any physical order works — use <b>Start matching</b> in <a href="configure/">Configure</a> to pair each light with its button.</p>
-
-  <h3>Rotary dial</h3>
+</section>
+<section id="dial">
+  <small>OPTIONAL HARDWARE</small>
+  <h2>Rotary dial</h2>
+  <p><b>Unplug USB first. Leave 3V3 empty.</b></p>
   <p>Connect a passive encoder to the 5-pin header beside the USB socket, labelled <code>⊖, ADC2, ADC1, ADC0, 3V3</code>:</p>
-  <img class="diagram" src="assets/dial-wiring.svg" width="760" height="600" alt="Dial wiring from the pin beside the USB socket: black to ground, red to ADC2, yellow to ADC1, blue to ADC0, and 3V3 empty.">
+  <a class="figure" href="assets/dial-wiring.svg"><img class="diagram" src="assets/dial-wiring.svg" width="760" height="600" alt="Dial wiring from the pin beside the USB socket: black to ground, red to ADC2, yellow to ADC1, blue to ADC0, and 3V3 empty."><span>Open full-size diagram ↗</span></a>
   <div class="callout danger">
     <strong>Never connect any wire to 3V3</strong>
     Leave <code>3V3</code> completely empty—even if your cable has a red wire—as connecting it through the encoder can short the board's power rail to ground.
@@ -102,9 +118,11 @@
     </tbody>
   </table>
 
-  <h3>Dial modes</h3>
+</section>
+<section id="modes">
+  <h2>Dial modes</h2>
   <p>Short-press the dial to cycle modes (the buttons flash the mode's colour). Hold for 0.6 seconds to reset the current mode's value.</p>
-  <img class="diagram" src="assets/dial-modes-state.svg" width="880" height="500" alt="State diagram of the four dial modes: Pitch Bend (Blue), Velocity (Green), Control Change (Purple), and Transpose (Orange).">
+  <a class="figure" href="assets/dial-modes-state.svg"><img class="diagram" src="assets/dial-modes-state.svg" width="880" height="500" alt="State diagram of the four dial modes: Pitch Bend (Blue), Velocity (Green), Control Change (Purple), and Transpose (Orange)."><span>Open full-size diagram ↗</span></a>
   <table>
     <thead><tr><th>Mode</th><th>LED Colour</th><th>Turning the dial</th></tr></thead>
     <tbody>
@@ -141,7 +159,7 @@
     <li>Press play: each note lights its matching button, scaled smoothly by velocity.</li>
   </ol>
 </section>
-</main>
+
 
 <section id="help">
   <h2>Troubleshooting</h2>
@@ -166,6 +184,27 @@
   </ul>
 </section>
 
+  <p id="build" class="dim">You can restore the original gamepad firmware at any time.</p>
+</main>
+</div>
+<script>
+const chapters = [...document.querySelectorAll('aside a')];
+function markChapter() {
+  const atEnd = window.scrollY + innerHeight >= document.documentElement.scrollHeight - 2;
+  const active = atEnd ? chapters.at(-1) : chapters.filter(a => document.querySelector(a.hash).getBoundingClientRect().top <= 115).pop() || chapters[0];
+  if (active.hasAttribute('aria-current')) return;
+  const menu = active.parentElement;
+  if (menu.scrollWidth > menu.clientWidth) {
+    menu.scrollLeft = active.offsetLeft - (menu.clientWidth - active.offsetWidth) / 2;
+  }
+  for (const a of chapters) {
+    if (a === active) a.setAttribute('aria-current', 'location');
+    else a.removeAttribute('aria-current');
+  }
+}
+addEventListener('scroll', markChapter, {passive:true});
+addEventListener('load', markChapter);
+</script>
 <script type="module">
 const response = await fetch('firmware/build.json').catch(() => null);
 if (response?.ok) {

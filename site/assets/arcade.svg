@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-10 -16 440 364">
+ <defs>
+  <linearGradient id="cap" x2="0" y2="1">
+   <stop stop-color="white" stop-opacity=".52"/><stop offset=".48" stop-color="white" stop-opacity="0"/><stop offset="1" stop-opacity=".18"/>
+  </linearGradient>
+  <g id="key">
+   <circle r="49" fill="#0c1020" stroke="#50506d" stroke-width="2"/>
+   <circle r="44" fill="currentColor"/>
+   <circle r="38" fill="#100f27"/>
+   <circle r="35" fill="currentColor" cy="-5"/>
+   <circle r="35" fill="url(#cap)" cy="-5"/>
+   <path d="M-24 -20 Q-15 -34 2 -33" fill="none" stroke="white" stroke-opacity=".7" stroke-width="4" stroke-linecap="round"/>
+  </g>
+ </defs>
+ <g transform="rotate(-12 210 160)">
+  <rect x="27" y="38" width="366" height="264" rx="32" fill="#090d1b"/>
+  <rect x="27" y="23" width="366" height="264" rx="32" fill="#292c46" stroke="#676a86" stroke-width="2"/>
+  <path d="M54 49h28m5 0h8m224 0h46" stroke="#858aa5" stroke-width="4"/>
+  <use href="#key" x="101" y="118" color="#65cfff"/>
+  <use href="#key" x="210" y="94" color="#65cfff"/>
+  <use href="#key" x="319" y="111" color="#ff83b4"/>
+  <use href="#key" x="101" y="226" color="#65cfff"/>
+  <use href="#key" x="210" y="202" color="#ff83b4"/>
+  <use href="#key" x="319" y="219" color="#ff83b4"/>
+ </g>
+</svg>
