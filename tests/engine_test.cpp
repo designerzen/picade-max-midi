@@ -3,6 +3,7 @@
 #include <vector>
 
 #include "sysex.hpp"
+#include "version.h"
 
 using Bytes = std::vector<uint8_t>;
 
@@ -201,7 +202,10 @@ static void test_light_power_budget() {
 
 static void test_sysex() {
     Rig rig;
-    CHECK((rig.sysex({1}) == Bytes{0x41, 1, CONTROL_COUNT, SETTING_COUNT, LIGHT_COUNT}));
+    CHECK((rig.sysex({1}) == Bytes{
+        0x41, 1, CONTROL_COUNT, SETTING_COUNT, LIGHT_COUNT,
+        FW_VERSION_MAJOR, FW_VERSION_MINOR, FW_VERSION_PATCH,
+    }));
     CHECK((rig.sysex({3, SET_BEND_STEP, 0, 64}) == Bytes{0x43, SET_BEND_STEP, 0, 64}));
     CHECK(rig.engine.config().settings[SET_BEND_STEP] == 8192);
     CHECK((rig.sysex({3, SET_VELOCITY, 0, 0}) == Bytes{0x7f, 3}));
@@ -244,6 +248,17 @@ static void test_sysex() {
     CHECK(!receiver.feed(end));  // Too long: discarded, not truncated.
 }
 
+static void test_led_gamma_monotonic() {
+    Rig rig;
+    uint8_t prev = 0;
+    for (uint8_t vel : {1, 32, 64, 96, 127}) {
+        rig.engine.midi_in(0x90, 36, vel);
+        const uint8_t b = rig.engine.render().lights[13].b;
+        CHECK(b > prev);
+        prev = b;
+    }
+}
+
 int main() {
     test_defaults();
     test_every_control_plays();
@@ -253,6 +268,7 @@ int main() {
     test_push_as_note();
     test_lights();
     test_light_power_budget();
+    test_led_gamma_monotonic();
     test_sysex();
     if (failures == 0) puts("All tests passed");
     return failures != 0;

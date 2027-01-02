@@ -5,6 +5,7 @@
 
 #include "pico/unique_id.h"
 #include "tusb.h"
+#include "version.h"
 
 enum {
   ITF_MIDI,
@@ -37,7 +38,7 @@ static tusb_desc_device_t const desc_device = {
     .bMaxPacketSize0    = CFG_TUD_ENDPOINT0_SIZE,
     .idVendor           = 0x2e8a,
     .idProduct          = 0x1098,
-    .bcdDevice          = 0x0510,
+    .bcdDevice          = FW_BCD_DEVICE,
     .iManufacturer      = 0x01,
     .iProduct           = 0x02,
     .iSerialNumber      = 0x03,

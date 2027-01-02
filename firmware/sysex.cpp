@@ -1,9 +1,12 @@
 #include "sysex.hpp"
+#include "version.h"
 
 #include <cstring>
 #include <initializer_list>
 
 namespace {
+// Note: 0x7D is the MIDI Association non-commercial/dev ID. Replace with a
+// registered commercial Manufacturer ID before mass-market release.
 constexpr uint8_t HEADER[] = {0xf0, 0x7d, 'P', 'M'};
 constexpr uint8_t PROTOCOL_VERSION = 1;
 constexpr uint8_t REPLY = 0x40;
@@ -70,7 +73,10 @@ SysexReply handle_sysex(Engine &engine, const uint8_t *message, uint8_t length) 
 
     switch (command) {
         case CMD_INFO:
-            return make_reply({ok, PROTOCOL_VERSION, CONTROL_COUNT, SETTING_COUNT, LIGHT_COUNT});
+            return make_reply({
+                ok, PROTOCOL_VERSION, CONTROL_COUNT, SETTING_COUNT, LIGHT_COUNT,
+                FW_VERSION_MAJOR, FW_VERSION_MINOR, FW_VERSION_PATCH,
+            });
 
         case CMD_GET_SETTING:
         case CMD_SET_SETTING: {

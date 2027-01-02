@@ -1,4 +1,4 @@
-// SysEx client for picade-max-midi. The protocol is described in README.md.
+// SysEx client for picade-max-midi. The protocol is described in docs/SYSEX_PROTOCOL.md.
 
 const HEADER = [0xf0, 0x7d, 0x50, 0x4d];
 const TIMEOUT_MS = 1000;
@@ -6,6 +6,10 @@ const CMD = {
   info: 1, getSetting: 2, setSetting: 3, getControl: 4, setControl: 5,
   save: 6, defaults: 7, bootloader: 8, locate: 9,
 };
+// Commands safe to retry once on transient USB-MIDI timeout.
+const RETRYABLE = new Set([
+  CMD.info, CMD.getSetting, CMD.setSetting, CMD.getControl, CMD.setControl, CMD.locate,
+]);
 
 export const NO_LIGHT = 0x7f;
 export const PROTOCOL_VERSION = 1;
@@ -23,6 +27,11 @@ export const noteName = (note) => `${NOTES[note % 12]}${Math.floor(note / 12) - 
 
 export const toHex = ({ r, g, b }) =>
   '#' + [r, g, b].map((v) => Math.round(v * 255 / 127).toString(16).padStart(2, '0')).join('');
+
+export const fromHex = (hex) => {
+  const [r, g, b] = [1, 3, 5].map((i) => Math.round(parseInt(hex.slice(i, i + 2), 16) * 127 / 255));
+  return { r, g, b };
+};
 
 export class PicadeMidi {
   #input;
@@ -51,9 +60,8 @@ export class PicadeMidi {
     this.#output.close?.();
   }
 
-  // One request at a time: the board keeps a single reply buffer.
-  #request(command, ...args) {
-    const run = () => new Promise((resolve, reject) => {
+  #sendOnce(command, args) {
+    return new Promise((resolve, reject) => {
       const finish = (callback, value) => {
         clearTimeout(timer);
         this.#waiting = null;
@@ -66,14 +74,29 @@ export class PicadeMidi {
       };
       this.#output.send([...HEADER, command, ...args, 0xf7]);
     });
+  }
+
+  // One request at a time: the board keeps a single reply buffer.
+  #request(command, ...args) {
+    const run = async () => {
+      try {
+        return await this.#sendOnce(command, args);
+      } catch (error) {
+        if (RETRYABLE.has(command) && error.message === 'The board did not answer') {
+          return this.#sendOnce(command, args);
+        }
+        throw error;
+      }
+    };
     const result = this.#queue.then(run);
     this.#queue = result.catch(() => {});
     return result;
   }
 
   async info() {
-    const [version, controls, settings, lights] = await this.#request(CMD.info);
-    return { version, controls, settings, lights };
+    const [version, controls, settings, lights, fwMajor, fwMinor, fwPatch] = await this.#request(CMD.info);
+    const firmwareVersion = fwMajor !== undefined ? `${fwMajor}.${fwMinor}.${fwPatch}` : null;
+    return { version, controls, settings, lights, firmwareVersion };
   }
 
   async getSetting(id) {
@@ -124,11 +147,11 @@ export async function connectBoard({ onMessage, onGone }) {
     await Promise.all([input.open(), output.open()]).catch(() => {
       throw new Error('The board is in use. Close other music software and pages, then try again.');
     });
-    // Windows sometimes drops the first message after opening a port.
-    const { version } = await board.info().catch(() => board.info());
-    if (version !== PROTOCOL_VERSION) {
+    const info = await board.info();
+    if (info.version !== PROTOCOL_VERSION) {
       throw new Error('This page does not match the firmware version. Install the latest firmware.');
     }
+    board.deviceInfo = info;
   } catch (error) {
     board.close();
     throw error;

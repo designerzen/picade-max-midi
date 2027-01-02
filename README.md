@@ -9,6 +9,15 @@ velocity, control change or transpose.
 firmware download, a step-by-step guide, a tester that makes sound, and the
 configurator.
 
+### Documentation
+
+- [Quick Start Guide](docs/QUICK_START.md) — 1-page setup, safety, and wiring summary
+- [DAW Setup Guides](docs/DAW_GUIDES.md) — Ableton Live, Logic Pro, FL Studio, Bitwig Studio
+- [SysEx Protocol Specification](docs/SYSEX_PROTOCOL.md) — Complete wire format, commands, and setting IDs
+- [Design System](docs/DESIGN_SYSTEM.md) — Visual language, colour tokens, and diagram standards
+- [Product Readiness Review](docs/PRODUCT_REVIEW.md) — Architecture audit and roadmap
+- [Changelog](CHANGELOG.md) — Versioned release history
+
 It replaces the gamepad firmware: the board appears as a class-compliant USB
 MIDI device called **Picade Max MIDI**, with no gamepad or serial port. The
 matrix scan, encoder decoding and light order come from

@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 500" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" role="img" aria-labelledby="title desc">
+  <title id="title">Rotary Dial Modes and Interactions</title>
+  <desc id="desc">State diagram of the four rotary dial modes: Pitch Bend (Blue), Velocity (Green), Control Change (Purple), and Transpose (Orange). Short press advances to the next mode and flashes the LEDs for 200 ms; holding for 0.6 seconds resets the current mode value; rotating adjusts the value per detent.</desc>
+
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 1.5L8 5L0 8.5Z" fill="#4e5361"/>
+    </marker>
+  </defs>
+
+  <!-- Canvas -->
+  <rect width="880" height="500" rx="14" fill="#eceef2"/>
+
+  <!-- Header -->
+  <text x="32" y="40" font-size="22" font-weight="700" fill="#16181d">Rotary Dial — Modes &amp; Gestures</text>
+  <text x="32" y="62" font-size="13.5" fill="#4e5361">Short press cycles modes (with a 200 ms colour flash). Hold ≥ 0.6 s resets the active mode's value.</text>
+
+  <!-- Mode 0: Pitch Bend (Top Left) -->
+  <rect x="36" y="96" width="276" height="128" rx="12" fill="#ffffff" stroke="#1d4ed8" stroke-width="2.5"/>
+  <rect x="36" y="96" width="276" height="34" rx="10" fill="#1d4ed8"/>
+  <rect x="36" y="116" width="276" height="14" fill="#1d4ed8"/>
+  <circle cx="56" cy="113" r="6" fill="#93c5fd"/>
+  <text x="72" y="118" font-size="14" font-weight="700" fill="#ffffff">0 · Pitch Bend (Blue)</text>
+  <text x="52" y="152" font-size="12.5" fill="#16181d"><tspan font-weight="700">Turn:</tspan> ±1024 / click (range ±8192)</text>
+  <text x="52" y="172" font-size="12.5" fill="#4e5361"><tspan font-weight="700">Auto-return:</tspan> Centres after 400 ms</text>
+  <text x="52" y="192" font-size="12.5" fill="#4e5361"><tspan font-weight="700">Hold 0.6 s:</tspan> Immediately recentre (0)</text>
+  <text x="52" y="212" font-size="11.5" font-family="ui-monospace, Consolas, monospace" fill="#1d4ed8">MIDI: 0xE0+ch (14-bit Pitch Bend)</text>
+
+  <!-- Mode 1: Velocity (Top Right) -->
+  <rect x="568" y="96" width="276" height="128" rx="12" fill="#ffffff" stroke="#15803d" stroke-width="2.5"/>
+  <rect x="568" y="96" width="276" height="34" rx="10" fill="#15803d"/>
+  <rect x="568" y="116" width="276" height="14" fill="#15803d"/>
+  <circle cx="588" cy="113" r="6" fill="#86efac"/>
+  <text x="604" y="118" font-size="14" font-weight="700" fill="#ffffff">1 · Velocity (Green)</text>
+  <text x="584" y="152" font-size="12.5" fill="#16181d"><tspan font-weight="700">Turn:</tspan> ±4 / click (range 1 – 127)</text>
+  <text x="584" y="172" font-size="12.5" fill="#4e5361"><tspan font-weight="700">Effect:</tspan> Sets next Note-On velocity</text>
+  <text x="584" y="192" font-size="12.5" fill="#4e5361"><tspan font-weight="700">Hold 0.6 s:</tspan> Reset to saved default (100)</text>
+  <text x="584" y="212" font-size="11.5" font-family="ui-monospace, Consolas, monospace" fill="#15803d">Local state (applied to Note-On)</text>
+
+  <!-- Mode 2: Control Change (Bottom Right) -->
+  <rect x="568" y="294" width="276" height="128" rx="12" fill="#ffffff" stroke="#7e22ce" stroke-width="2.5"/>
+  <rect x="568" y="294" width="276" height="34" rx="10" fill="#7e22ce"/>
+  <rect x="568" y="314" width="276" height="14" fill="#7e22ce"/>
+  <circle cx="588" cy="311" r="6" fill="#d8b4fe"/>
+  <text x="604" y="316" font-size="14" font-weight="700" fill="#ffffff">2 · Control Change (Purple)</text>
+  <text x="584" y="350" font-size="12.5" fill="#16181d"><tspan font-weight="700">Turn:</tspan> ±4 / click (range 0 – 127)</text>
+  <text x="584" y="370" font-size="12.5" fill="#4e5361"><tspan font-weight="700">Default CC:</tspan> CC 1 (Modulation Wheel)</text>
+  <text x="584" y="390" font-size="12.5" fill="#4e5361"><tspan font-weight="700">Hold 0.6 s:</tspan> Reset CC value to 0</text>
+  <text x="584" y="410" font-size="11.5" font-family="ui-monospace, Consolas, monospace" fill="#7e22ce">MIDI: 0xB0+ch, cc_num, value</text>
+
+  <!-- Mode 3: Transpose (Bottom Left) -->
+  <rect x="36" y="294" width="276" height="128" rx="12" fill="#ffffff" stroke="#c2410c" stroke-width="2.5"/>
+  <rect x="36" y="294" width="276" height="34" rx="10" fill="#c2410c"/>
+  <rect x="36" y="314" width="276" height="14" fill="#c2410c"/>
+  <circle cx="56" cy="311" r="6" fill="#fdba74"/>
+  <text x="72" y="316" font-size="14" font-weight="700" fill="#ffffff">3 · Transpose (Orange)</text>
+  <text x="52" y="350" font-size="12.5" fill="#16181d"><tspan font-weight="700">Turn:</tspan> ±1 semitone / click (±48 max)</text>
+  <text x="52" y="370" font-size="12.5" fill="#4e5361"><tspan font-weight="700">Safe release:</tspan> Held notes keep original pitch</text>
+  <text x="52" y="390" font-size="12.5" fill="#4e5361"><tspan font-weight="700">Hold 0.6 s:</tspan> Reset transpose to 0</text>
+  <text x="52" y="410" font-size="11.5" font-family="ui-monospace, Consolas, monospace" fill="#c2410c">Shifts all 38 button/stick notes</text>
+
+  <!-- Center Dial Hub -->
+  <circle cx="440" cy="259" r="64" fill="#1e2028" stroke="#b7bdc9" stroke-width="2"/>
+  <circle cx="440" cy="259" r="44" fill="#242731" stroke="#454b5e" stroke-width="2"/>
+  <line x1="440" y1="259" x2="440" y2="225" stroke="#38bdf8" stroke-width="4" stroke-linecap="round"/>
+  <text x="440" y="274" font-size="11.5" font-weight="700" fill="#ffffff" text-anchor="middle">SHORT PRESS</text>
+  <text x="440" y="289" font-size="10.5" fill="#a2a8b8" text-anchor="middle">Cycles 0→1→2→3</text>
+
+  <!-- Cycle Arrows -->
+  <path d="M312 160 H560" fill="none" stroke="#4e5361" stroke-width="2.2" marker-end="url(#arrow)"/>
+  <rect x="404" y="148" width="72" height="22" rx="11" fill="#ffffff" stroke="#b7bdc9"/>
+  <text x="440" y="163" font-size="11" font-weight="700" fill="#16181d" text-anchor="middle">Press</text>
+
+  <path d="M706 224 V286" fill="none" stroke="#4e5361" stroke-width="2.2" marker-end="url(#arrow)"/>
+  <rect x="676" y="246" width="60" height="22" rx="11" fill="#ffffff" stroke="#b7bdc9"/>
+  <text x="706" y="261" font-size="11" font-weight="700" fill="#16181d" text-anchor="middle">Press</text>
+
+  <path d="M568 358 H320" fill="none" stroke="#4e5361" stroke-width="2.2" marker-end="url(#arrow)"/>
+  <rect x="404" y="346" width="72" height="22" rx="11" fill="#ffffff" stroke="#b7bdc9"/>
+  <text x="440" y="361" font-size="11" font-weight="700" fill="#16181d" text-anchor="middle">Press</text>
+
+  <path d="M174 294 V232" fill="none" stroke="#4e5361" stroke-width="2.2" marker-end="url(#arrow)"/>
+  <rect x="144" y="246" width="60" height="22" rx="11" fill="#ffffff" stroke="#b7bdc9"/>
+  <text x="174" y="261" font-size="11" font-weight="700" fill="#16181d" text-anchor="middle">Press</text>
+
+  <!-- Footer Note: Alternative Push Mode -->
+  <rect x="36" y="444" width="808" height="36" rx="8" fill="#ffffff" stroke="#d8dce3"/>
+  <text x="52" y="467" font-size="12.5" fill="#4e5361"><tspan font-weight="700" fill="#16181d">Alternative Push Action:</tspan> Set <tspan font-family="ui-monospace, Consolas, monospace" fill="#0070a8">Dial push = Plays a note</tspan> in Configure to trigger Note 35 (configurable) instead of cycling modes.</text>
+</svg>

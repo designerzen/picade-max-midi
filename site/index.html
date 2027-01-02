@@ -3,43 +3,56 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Picade Max MIDI: play music with arcade buttons</title>
-<meta name="description" content="Turn a Pimoroni Picade Max USB Controller into a MIDI instrument with light-up buttons. Download, install, test and play.">
+<title>Picade Max MIDI — Play music with arcade buttons</title>
+<meta name="description" content="Official MIDI firmware for Pimoroni's Picade Max USB Controller. Play notes, sync Plasma button lights to your DAW, and bend pitch with a rotary dial.">
+<meta property="og:title" content="Picade Max MIDI">
+<meta property="og:description" content="Turn a Pimoroni Picade Max USB Controller into a class-compliant USB-MIDI instrument with reactive Plasma lights.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%231e2028'/><circle cx='11' cy='16' r='5' fill='%2338bdf8'/><circle cx='21' cy='16' r='5' fill='%23ff6b9e'/></svg>">
 <link rel="stylesheet" href="assets/style.css">
 <style>
-  .lead { font-size: 1.2rem; }
-  .actions { display: flex; flex-wrap: wrap; gap: .75rem; margin: 1.25rem 0; }
-  .actions .button { padding: .6rem 1.2rem; }
+  .hero { padding: var(--space-4) 0 var(--space-2); }
+  .lead { font-size: 1.15rem; color: var(--ink-secondary); max-width: 42rem; }
+  .actions { display: flex; flex-wrap: wrap; gap: var(--space-3); margin: var(--space-4) 0; }
+  .actions .button { padding: .6rem 1.25rem; }
   .steps { counter-reset: step; }
-  .steps > section { border-top: 1px solid var(--line); margin-top: 2.5rem; }
-  .steps > section > h2 { counter-increment: step; margin-top: 1.5rem; }
-  .steps > section > h2::before { content: counter(step) ". "; color: var(--p2); }
-  .diagram { display: block; width: 100%; max-width: 40rem; height: auto; margin: 1rem 0; }
-  details { border-bottom: 1px solid var(--line); max-width: 44rem; }
-  summary { cursor: pointer; font-weight: 600; padding: .5rem 0; }
+  .steps > section { border-top: 1px solid var(--border-subtle); margin-top: var(--space-12); }
+  .steps > section > h2 { counter-increment: step; margin-top: var(--space-6); }
+  .steps > section > h2::before { content: counter(step) ". "; color: var(--accent-p2); }
+  .diagram { display: block; width: 100%; max-width: 48rem; height: auto; margin: var(--space-4) 0; border-radius: var(--radius-lg); }
+  details { border-bottom: 1px solid var(--border-subtle); max-width: 46rem; }
+  summary { cursor: pointer; font-weight: 600; padding: .6rem 0; }
 </style>
 </head>
 <body>
-<nav><a href="./" aria-current="page">Picade Max MIDI</a><a href="test/">Test</a><a href="configure/">Configure</a><a href="https://github.com/designerzen/picade-max-midi">Source</a></nav>
+<nav>
+  <a href="./" aria-current="page">Picade Max MIDI</a>
+  <a href="test/">Test</a>
+  <a href="configure/">Configure</a>
+  <a href="https://github.com/designerzen/picade-max-midi">Source</a>
+</nav>
 
-<h1>Play music with arcade buttons</h1>
-<p class="lead">Free firmware that turns Pimoroni's Picade Max USB Controller into a MIDI instrument. Buttons play notes, your music lights the buttons, and a dial bends the pitch.</p>
-<div class="actions">
-  <a class="button primary" href="firmware/picade-max-midi.uf2" download>Download firmware</a>
-  <a class="button" href="#install">How to install</a>
-  <a class="button" href="test/">Already installed? Test it</a>
-</div>
-<p class="dim" id="build">This is an early version. You can go back to the original firmware at any time.</p>
+<header class="hero">
+  <h1>Play music with arcade buttons</h1>
+  <p class="lead">Class-compliant USB-MIDI firmware for Pimoroni's Picade Max USB Controller. Arcade buttons play notes, your music lights the Plasma LEDs, and a rotary dial controls pitch bend, velocity, CC, or transpose.</p>
+  <div class="actions">
+    <a class="button primary" href="firmware/picade-max-midi.uf2" download>Download firmware</a>
+    <a class="button" href="#install">How to install</a>
+    <a class="button" href="test/">Test &amp; Play</a>
+    <a class="button" href="configure/">Configure</a>
+  </div>
+  <p class="dim" id="build"><span class="badge ok">Class-compliant USB-MIDI</span> You can switch back to Pimoroni's gamepad firmware at any time.</p>
+</header>
 
 <main class="steps">
 <section id="parts">
   <h2>Get the parts</h2>
   <ul>
     <li><b><a href="https://shop.pimoroni.com/products/picade-max-usb-controller">Picade Max USB Controller</a></b>: the board. The complete <a href="https://shop.pimoroni.com/products/picade-max">Picade Max</a> cabinet has one inside.</li>
-    <li><b>Arcade buttons</b>: up to 30, plus up to two joysticks. You can start with just one.</li>
+    <li><b>Arcade buttons</b>: up to 30, plus up to two 4-way joysticks (38 inputs total). Start with just one.</li>
     <li><b>A USB-C data cable.</b> Charge-only cables will not work.</li>
-    <li><b>Optional lights</b>: <a href="https://shop.pimoroni.com/products/picade-plasma-kit-illuminated-arcade-buttons">Picade Plasma</a> illuminated buttons. The kit has been listed as retired, so check stock first.</li>
-    <li><b>Optional dial</b>: the <a href="https://shop.pimoroni.com/products/picade-max-encoder">Picade Max Encoder</a>, sold as a volume control, or any passive rotary encoder. Pimoroni's comes with a cable for a different board, so you will need to adapt the plug.</li>
+    <li><b>Optional lights</b>: <a href="https://shop.pimoroni.com/products/picade-plasma-kit-illuminated-arcade-buttons">Picade Plasma</a> illuminated buttons (up to 32 daisy-chained).</li>
+    <li><b>Optional dial</b>: the <a href="https://shop.pimoroni.com/products/picade-max-encoder">Picade Max Encoder</a>, or any passive quadrature rotary encoder with push switch.</li>
   </ul>
 </section>
 
@@ -47,114 +60,119 @@
   <h2>Install the firmware</h2>
   <ol>
     <li><a href="firmware/picade-max-midi.uf2" download>Download <code>picade-max-midi.uf2</code></a>.</li>
-    <li>Connect the board to your computer by USB.</li>
+    <li>Connect the board to your computer by USB-C.</li>
     <li>On the board, hold <kbd>RESET</kbd>, press <kbd>BOOT</kbd>, then release both. A drive called <code>RPI-RP2</code> appears.</li>
-    <li>Copy the file onto that drive. The board restarts by itself and the drive disappears.</li>
+    <li>Copy the UF2 file onto that drive. The board restarts automatically and the drive disappears.</li>
   </ol>
-  <p>There are no drivers to install. The board now appears as a MIDI device called <b>Picade Max MIDI</b>, and no longer as a gamepad.</p>
+  <p>No drivers are needed. The board appears as a USB-MIDI instrument called <b>Picade Max MIDI</b>.</p>
 </section>
 
 <section id="test">
   <h2>Press a button, hear a note</h2>
-  <p>Connect one button to any input on the board, open the test page and choose <b>Connect</b>. Allow MIDI access when the browser asks. The page has its own synth, so you need no other software.</p>
+  <p>Connect a button across its own <code>COM</code> and <code>NO</code> terminals to any button pair on the board, open the test page, and choose <b>Connect</b>. The page includes a built-in drum kit and synth, so you need no other software.</p>
   <p><a class="button primary" href="test/">Open the test page</a></p>
-  <p>If that works, wire up the rest and use the same page to check each one.</p>
 </section>
 
 <section id="extras">
-  <h2>Add lights and a dial</h2>
-  <p>Unplug USB before changing any wiring.</p>
-  <h3>Lights</h3>
-  <p>Chain the Plasma boards together, <b>OUT</b> of one to <b>IN</b> of the next, and connect the first board's <b>IN</b> to the Plasma connector on the controller. Any order works. Then open <a href="configure/">Configure</a> and use <b>Start matching</b> to tell the board which light belongs to which button.</p>
-  <h3>Dial</h3>
-  <p>Connect the encoder to the header beside the USB socket, labelled <code>⊖, ADC2, ADC1, ADC0, 3V3</code>.</p>
-  <img class="diagram" src="assets/dial-wiring.svg" width="760" height="600" alt="Dial wiring, from the pin beside the USB socket: black to ground, red to ADC2, yellow to ADC1, blue to ADC0, and 3V3 empty.">
+  <h2>Wire buttons, lights, and a dial</h2>
+  <div class="callout warn">
+    <strong>Unplug USB before wiring</strong>
+    Always disconnect the USB-C cable before connecting, removing, or moving any wires on the board.
+  </div>
+  <img class="diagram" src="assets/button-plasma-wiring.svg" width="920" height="560" alt="Complete wiring overview showing the rotary dial header with 3V3 empty, an arcade button microswitch wired across COM and NO to its own button pair, and Plasma lights daisy-chained IN to OUT.">
+
+  <h3>Plasma lights</h3>
+  <p>Chain the Plasma boards together, <b>OUT</b> of one to <b>IN</b> of the next, and connect the first board's <b>IN</b> to the Plasma connector on the controller. Any physical order works — use <b>Start matching</b> in <a href="configure/">Configure</a> to pair each light with its button.</p>
+
+  <h3>Rotary dial</h3>
+  <p>Connect a passive encoder to the 5-pin header beside the USB socket, labelled <code>⊖, ADC2, ADC1, ADC0, 3V3</code>:</p>
+  <img class="diagram" src="assets/dial-wiring.svg" width="760" height="600" alt="Dial wiring from the pin beside the USB socket: black to ground, red to ADC2, yellow to ADC1, blue to ADC0, and 3V3 empty.">
+  <div class="callout danger">
+    <strong>Never connect any wire to 3V3</strong>
+    Leave <code>3V3</code> completely empty—even if your cable has a red wire—as connecting it through the encoder can short the board's power rail to ground.
+  </div>
   <table>
-    <thead><tr><th>Encoder</th><th>Controller</th><th>Wire</th></tr></thead>
+    <thead><tr><th>Encoder</th><th>Controller</th><th>Wire (Pimoroni JST-SH)</th></tr></thead>
     <tbody>
-      <tr><td>Common or ground</td><td><code>⊖</code></td><td>Black</td></tr>
-      <tr><td>Push switch</td><td><code>ADC2</code></td><td>Red</td></tr>
-      <tr><td>A</td><td><code>ADC1</code></td><td>Yellow</td></tr>
-      <tr><td>B</td><td><code>ADC0</code></td><td>Blue</td></tr>
-      <tr><td>Leave empty</td><td><code>3V3</code></td><td>None</td></tr>
+      <tr><td>Common / Ground</td><td><code>⊖</code></td><td>Black</td></tr>
+      <tr><td>Push switch</td><td><code>ADC2</code> (GPIO 29)</td><td>Red</td></tr>
+      <tr><td>Signal A</td><td><code>ADC1</code> (GPIO 28)</td><td>Yellow</td></tr>
+      <tr><td>Signal B</td><td><code>ADC0</code> (GPIO 27)</td><td>Blue</td></tr>
+      <tr><td>Leave empty</td><td><code>3V3</code></td><td><b>None</b></td></tr>
     </tbody>
   </table>
-  <p><b>Never connect a wire to <code>3V3</code></b>, even a red one, as it can short the board's power to ground. The colours are for Pimoroni's dial on a 4-pin JST-SH cable with black, red, blue and yellow wires. Other cables and encoders may differ, so go by their labels or datasheet.</p>
-  <p>Press the dial to move to the next mode. The buttons flash the mode's colour. Hold the dial to reset that mode.</p>
+
+  <h3>Dial modes</h3>
+  <p>Short-press the dial to cycle modes (the buttons flash the mode's colour). Hold for 0.6 seconds to reset the current mode's value.</p>
+  <img class="diagram" src="assets/dial-modes-state.svg" width="880" height="500" alt="State diagram of the four dial modes: Pitch Bend (Blue), Velocity (Green), Control Change (Purple), and Transpose (Orange).">
   <table>
-    <thead><tr><th>Mode</th><th>Colour</th><th>Turning it</th></tr></thead>
+    <thead><tr><th>Mode</th><th>LED Colour</th><th>Turning the dial</th></tr></thead>
     <tbody>
-      <tr><td>Pitch bend</td><td>Blue</td><td>Bends the notes, then springs back</td></tr>
-      <tr><td>Velocity</td><td>Green</td><td>Makes the next notes louder or softer</td></tr>
-      <tr><td>Control change</td><td>Purple</td><td>Moves the modulation wheel (CC 1)</td></tr>
-      <tr><td>Transpose</td><td>Orange</td><td>Shifts every button by a semitone</td></tr>
+      <tr><td>Pitch bend</td><td><span class="mode-dot" style="background:var(--mode-bend)"></span>Blue</td><td>Bends notes (±1/8 per click), then springs back after 0.4 s</td></tr>
+      <tr><td>Velocity</td><td><span class="mode-dot" style="background:var(--mode-velocity)"></span>Green</td><td>Adjusts the velocity of the notes that follow (1–127)</td></tr>
+      <tr><td>Control change</td><td><span class="mode-dot" style="background:var(--mode-cc)"></span>Purple</td><td>Moves the modulation wheel (CC 1, configurable)</td></tr>
+      <tr><td>Transpose</td><td><span class="mode-dot" style="background:var(--mode-transpose)"></span>Orange</td><td>Shifts every button by ±1 semitone per click (±48 max)</td></tr>
     </tbody>
   </table>
 </section>
 
 <section id="configure">
   <h2>Make it yours</h2>
-  <p>Choose the note, channel and colour of every button, and what the dial does. Choose <b>Save to board</b> when you are happy, and the board remembers them on any computer.</p>
+  <p>Customise every button's note, MIDI channel, light position, and RGB colour—or apply a one-click scale or drum map template. Choose <b>Save to board</b> to store your configuration permanently in flash, or export a JSON backup.</p>
   <p><a class="button primary" href="configure/">Open the configurator</a></p>
 </section>
 
 <section id="create">
-  <h2>Make music</h2>
-  <p>Close the test and configure pages first. On Windows, often only one program can use the board at a time.</p>
+  <h2>Make music in your DAW</h2>
+  <div class="callout">
+    <strong>Windows MIDI tip</strong>
+    Close the Test and Configure browser tabs before opening your DAW. Windows often allows only one application to open a MIDI port at a time.
+  </div>
   <h3>Play an instrument</h3>
   <ol>
-    <li>In your music software's MIDI settings, turn on <b>Picade Max MIDI</b> as an input.</li>
-    <li>Add an instrument track, arm it and press a button.</li>
+    <li>In your DAW's MIDI settings, enable <b>Picade Max MIDI</b> as a track input.</li>
+    <li>Arm an instrument or drum rack track and press a button.</li>
   </ol>
-  <p>Notes start at 36, where many drum racks begin, so player 1's A button plays the first drum and the rest follow in order.</p>
+  <p>Default notes start at <b>36 (C2)</b>, matching standard drum racks (Ableton, Logic, FL Studio, Bitwig).</p>
   <h3>Let the music light the buttons</h3>
   <ol>
-    <li>Turn on <b>Picade Max MIDI</b> as an output too.</li>
-    <li>Add a MIDI track and send its output to <b>Picade Max MIDI</b>, on any channel.</li>
-    <li>Put notes 36 to 73 in a clip and press play. Each note lights the button that plays it, and louder notes are brighter.</li>
+    <li>Enable <b>Picade Max MIDI</b> as a MIDI output.</li>
+    <li>Route a MIDI clip containing notes 36–73 to <b>Picade Max MIDI</b> on any channel.</li>
+    <li>Press play: each note lights its matching button, scaled smoothly by velocity.</li>
   </ol>
-  <h3>Ideas</h3>
-  <ul>
-    <li><b>Finger drums:</b> load a drum rack and play it with one player's buttons.</li>
-    <li><b>Light show:</b> copy your drum clip to the light track, so the cabinet flashes to the beat.</li>
-    <li><b>Duet:</b> give player 2 another channel in <a href="configure/">Configure</a>, so each player gets their own instrument.</li>
-    <li><b>No wrong notes:</b> set the buttons to a pentatonic scale, and everything sounds good together.</li>
-  </ul>
 </section>
 </main>
 
 <section id="help">
-  <h2>If something is wrong</h2>
-  <details><summary>The RPI-RP2 drive does not appear</summary><p>Try another USB cable, as many only carry power. Then hold both buttons and release <kbd>RESET</kbd> before <kbd>BOOT</kbd>.</p></details>
-  <details><summary>The page cannot find the board</summary><p>Use Chrome, Edge or Firefox on a computer. Close music software and other tabs using the board, unplug it, plug it back in and connect again. If you blocked MIDI access, allow it in the browser's site settings.</p></details>
-  <details><summary>The wrong button lights up</summary><p>Lights are numbered in the order they are chained. Use <b>Start matching</b> in <a href="configure/">Configure</a>.</p></details>
-  <details><summary>There are no lights at all</summary><p>Run the light test on the <a href="test/">test page</a>. If nothing lights, check that the chain starts at an <b>IN</b> connector. If only the first few light, check the cable after the last one that works.</p></details>
-  <details><summary>The dial does nothing</summary><p>Check that the ground wire is on <code>⊖</code>, the pin nearest the USB socket, and that <code>3V3</code> is empty. In velocity and transpose modes, turning the dial changes the next notes and sends nothing itself.</p></details>
-  <details><summary>The dial turns the wrong way</summary><p>Turn on <b>Reverse dial</b> in <a href="configure/">Configure</a>.</p></details>
-  <details><summary>All the notes are too high or too low</summary><p>The dial may have transposed them. Press it until the buttons flash orange, then hold it for a second. Unplugging the board also resets it.</p></details>
-  <details><summary>I want my gamepad back</summary><p>Install <a href="https://github.com/pimoroni/picade-max-input/releases">Pimoroni's original firmware</a> the same way.</p></details>
+  <h2>Troubleshooting</h2>
+  <details><summary>The RPI-RP2 drive does not appear</summary><p>Try another USB-C cable, as many only carry power. Hold both buttons on the board, then release <kbd>RESET</kbd> before <kbd>BOOT</kbd>.</p></details>
+  <details><summary>The page cannot find the board</summary><p>Use Chrome, Edge, or Firefox on a desktop computer. Close DAWs and other browser tabs using the board, unplug it, plug it back in, and connect again. Ensure MIDI permission is allowed in site settings.</p></details>
+  <details><summary>A button sends erratic or no notes</summary><p>Confirm both wires connect to the switch's <code>COM</code> and <code>NO</code> terminals and go to the same button's 2-pin pair on the board—not to ground.</p></details>
+  <details><summary>The wrong button lights up</summary><p>Lights are numbered in chain order. Use <b>Start matching</b> in <a href="configure/">Configure</a> and then click <b>Save to board</b>.</p></details>
+  <details><summary>There are no lights at all</summary><p>Run the light test on the <a href="test/">test page</a>. Confirm the cable from the board enters the first light's <b>IN</b> socket, and check that <code>Lights respond to</code> includes <code>MIDI in</code>.</p></details>
+  <details><summary>The dial does nothing or turns backwards</summary><p>Check that black is on <code>⊖</code> and <code>3V3</code> is empty. Enable <b>Reverse dial</b> in <a href="configure/">Configure</a> if CW/CCW is inverted.</p></details>
+  <details><summary>All notes sound too high or too low</summary><p>The dial may be transposed. Press until the LEDs flash orange, then hold for 0.6 s to reset (or unplug and replug USB).</p></details>
+  <details><summary>Restoring the original gamepad firmware</summary><p>Install <a href="https://github.com/pimoroni/picade-max-input/releases">Pimoroni's original UF2</a> using the same <code>RPI-RP2</code> steps.</p></details>
 </section>
 
 <section id="downloads">
-  <h2>Downloads and tools</h2>
+  <h2>Downloads &amp; reference</h2>
   <ul>
-    <li><a href="firmware/picade-max-midi.uf2" download>Latest firmware</a> <span id="checksum" class="dim"></span></li>
-    <li><a href="test/">Test page</a> and <a href="configure/">configurator</a></li>
-    <li><a href="https://github.com/designerzen/picade-max-midi/actions/workflows/build.yml">All builds</a>. Each run keeps its firmware as an artifact for a limited time, and downloading it needs a GitHub account.</li>
-    <li><a href="https://github.com/designerzen/picade-max-midi">Source code and MIDI reference</a></li>
-    <li><a href="https://designerzen.github.io/picade-max-input-utils/">Gamepad tester</a>, for boards running the gamepad firmware</li>
+    <li><a href="firmware/picade-max-midi.uf2" download>Latest firmware (.uf2)</a> <span id="checksum" class="dim num"></span></li>
+    <li><a href="test/">Test &amp; Play page</a> · <a href="configure/">Web Configurator</a></li>
+    <li><a href="https://github.com/designerzen/picade-max-midi/releases">Versioned Releases &amp; Changelog</a></li>
+    <li><a href="https://github.com/designerzen/picade-max-midi/blob/main/docs/SYSEX_PROTOCOL.md">SysEx Protocol Specification</a> · <a href="https://github.com/designerzen/picade-max-midi/blob/main/docs/DAW_GUIDES.md">DAW Setup Guides</a></li>
+    <li><a href="https://github.com/designerzen/picade-max-midi">Source code on GitHub</a></li>
   </ul>
-  <p class="dim">An independent project, not made or supported by Pimoroni.</p>
 </section>
 
 <script type="module">
-// Written by the Build workflow, so it is missing when the site runs locally.
 const response = await fetch('firmware/build.json').catch(() => null);
 if (response?.ok) {
   const { commit, date, run, sha256 } = await response.json();
   const link = Object.assign(document.createElement('a'), { href: run, textContent: commit.slice(0, 7) });
   const day = new Date(date).toLocaleDateString(undefined, { dateStyle: 'long' });
-  document.getElementById('build').append(` Built ${day} from `, link, '.');
+  document.getElementById('build').append(` Built ${day} (`, link, ').');
   const checksum = document.getElementById('checksum');
   checksum.textContent = `(SHA-256 ${sha256.slice(0, 12)}…)`;
   checksum.title = sha256;

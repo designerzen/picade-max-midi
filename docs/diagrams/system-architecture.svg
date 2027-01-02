@@ -1,0 +1,155 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 560" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" role="img" aria-labelledby="title desc">
+  <title id="title">Picade Max MIDI System Architecture</title>
+  <desc id="desc">Data flow from physical arcade buttons, joysticks, rotary dial, and Plasma APA102 lights through RP2040 hardware peripherals and the hardware-independent MIDI Engine over USB-MIDI to DAWs and the Web MIDI configurator.</desc>
+
+  <defs>
+    <marker id="arrow-p1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 1.5L8 5L0 8.5Z" fill="#0070a8"/>
+    </marker>
+    <marker id="arrow-p2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 1.5L8 5L0 8.5Z" fill="#c42462"/>
+    </marker>
+    <marker id="arrow-dark" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 1.5L8 5L0 8.5Z" fill="#4e5361"/>
+    </marker>
+  </defs>
+
+  <!-- Canvas -->
+  <rect width="960" height="560" rx="14" fill="#eceef2"/>
+
+  <!-- Header -->
+  <text x="32" y="40" font-size="22" font-weight="700" fill="#16181d">Picade Max MIDI — System Architecture</text>
+  <text x="32" y="62" font-size="13.5" fill="#4e5361">RP2040 hardware peripherals, deterministic MIDI/LED Engine, USB-MIDI transport, and Host Ecosystem</text>
+
+  <!-- Column 1: Physical Hardware -->
+  <rect x="28" y="84" width="214" height="448" rx="12" fill="#ffffff" stroke="#d8dce3" stroke-width="1.5"/>
+  <text x="44" y="110" font-size="12" font-weight="700" fill="#747a8a" letter-spacing="0.06em">PHYSICAL HARDWARE</text>
+
+  <!-- Buttons & Joysticks -->
+  <rect x="44" y="126" width="182" height="84" rx="8" fill="#f6f7f9" stroke="#0070a8" stroke-width="1.5"/>
+  <circle cx="62" cy="146" r="6" fill="#0070a8"/>
+  <text x="76" y="151" font-size="14" font-weight="700" fill="#16181d">Buttons &amp; Sticks</text>
+  <text x="56" y="172" font-size="12" fill="#4e5361">30 Arcade Buttons (P1/P2)</text>
+  <text x="56" y="190" font-size="12" fill="#4e5361">2× 4-Way Joysticks (38 total)</text>
+
+  <!-- Rotary Encoder -->
+  <rect x="44" y="226" width="182" height="84" rx="8" fill="#f6f7f9" stroke="#1d4ed8" stroke-width="1.5"/>
+  <circle cx="62" cy="246" r="6" fill="#1d4ed8"/>
+  <text x="76" y="251" font-size="14" font-weight="700" fill="#16181d">Rotary Dial</text>
+  <text x="56" y="272" font-size="12" fill="#4e5361">Quadrature A/B + Push</text>
+  <text x="56" y="290" font-size="12" font-family="ui-monospace, Consolas, monospace" fill="#4e5361">GPIO 28, 27, 29</text>
+
+  <!-- Plasma Chain -->
+  <rect x="44" y="326" width="182" height="84" rx="8" fill="#f6f7f9" stroke="#c42462" stroke-width="1.5"/>
+  <circle cx="62" cy="346" r="6" fill="#c42462"/>
+  <text x="76" y="351" font-size="14" font-weight="700" fill="#16181d">Plasma Lights</text>
+  <text x="56" y="372" font-size="12" fill="#4e5361">32 Positions × 4 APA102</text>
+  <text x="56" y="390" font-size="12" font-family="ui-monospace, Consolas, monospace" fill="#4e5361">SPI0 (GPIO 22/23)</text>
+
+  <!-- On-board Status LED -->
+  <rect x="44" y="426" width="182" height="84" rx="8" fill="#f6f7f9" stroke="#7e22ce" stroke-width="1.5"/>
+  <circle cx="62" cy="446" r="6" fill="#7e22ce"/>
+  <text x="76" y="451" font-size="14" font-weight="700" fill="#16181d">Board Status LED</text>
+  <text x="56" y="472" font-size="12" fill="#4e5361">Dial Mode &amp; Activity RGB</text>
+  <text x="56" y="490" font-size="12" font-family="ui-monospace, Consolas, monospace" fill="#4e5361">PWM (GPIO 17/18/19)</text>
+
+  <!-- Column 2: RP2040 Firmware -->
+  <rect x="278" y="84" width="388" height="448" rx="12" fill="#1e2028" stroke="#2e323f" stroke-width="1.5"/>
+  <text x="296" y="110" font-size="12" font-weight="700" fill="#a2a8b8" letter-spacing="0.06em">RP2040 FIRMWARE (PICADE MAX USB CONTROLLER)</text>
+
+  <!-- Hardware Abstraction Layer -->
+  <rect x="296" y="126" width="154" height="384" rx="8" fill="#242731" stroke="#363a47"/>
+  <text x="308" y="148" font-size="11.5" font-weight="700" fill="#a2a8b8">DRIVERS (HAL)</text>
+
+  <rect x="308" y="160" width="130" height="62" rx="6" fill="#1b1d24" stroke="#38bdf8" stroke-width="1"/>
+  <text x="318" y="180" font-size="12.5" font-weight="700" fill="#f0f2f6">PIO0 + DMA</text>
+  <text x="318" y="197" font-size="11" fill="#a2a8b8">5×8 Matrix Scan</text>
+  <text x="318" y="212" font-size="11" fill="#a2a8b8">5 ms Debounce</text>
+
+  <rect x="308" y="236" width="130" height="62" rx="6" fill="#1b1d24" stroke="#3b82f6" stroke-width="1"/>
+  <text x="318" y="256" font-size="12.5" font-weight="700" fill="#f0f2f6">Encoder Poll</text>
+  <text x="318" y="273" font-size="11" fill="#a2a8b8">4-state Gray LUT</text>
+  <text x="318" y="288" font-size="11" fill="#a2a8b8">Short/Long Press</text>
+
+  <rect x="308" y="312" width="130" height="62" rx="6" fill="#1b1d24" stroke="#ff6b9e" stroke-width="1"/>
+  <text x="318" y="332" font-size="12.5" font-weight="700" fill="#f0f2f6">SPI0 + DMA</text>
+  <text x="318" y="349" font-size="11" fill="#a2a8b8">2 MHz APA102</text>
+  <text x="318" y="364" font-size="11" fill="#a2a8b8">100 Hz Refresh</text>
+
+  <rect x="308" y="388" width="130" height="52" rx="6" fill="#1b1d24" stroke="#fbbf24" stroke-width="1"/>
+  <text x="318" y="408" font-size="12.5" font-weight="700" fill="#f0f2f6">Flash Storage</text>
+  <text x="318" y="425" font-size="11" fill="#a2a8b8">Last 4 KB + FNV-1a</text>
+
+  <rect x="308" y="452" width="130" height="44" rx="6" fill="#1b1d24" stroke="#c084fc" stroke-width="1"/>
+  <text x="318" y="472" font-size="12.5" font-weight="700" fill="#f0f2f6">PWM RGB LED</text>
+  <text x="318" y="487" font-size="11" fill="#a2a8b8">Active-low 8-bit</text>
+
+  <!-- Core Portable Engine -->
+  <rect x="468" y="126" width="180" height="384" rx="8" fill="#242731" stroke="#38bdf8" stroke-width="1.5"/>
+  <text x="480" y="148" font-size="11.5" font-weight="700" fill="#38bdf8">PORTABLE CORE</text>
+  <text x="480" y="164" font-size="10.5" fill="#a2a8b8">(100% PC Unit Tested)</text>
+
+  <rect x="480" y="178" width="156" height="92" rx="6" fill="#1b1d24" stroke="#454b5e"/>
+  <text x="490" y="198" font-size="13" font-weight="700" fill="#f0f2f6">MIDI Engine</text>
+  <text x="490" y="216" font-size="11" fill="#a2a8b8">• 39 Voice State Track</text>
+  <text x="490" y="232" font-size="11" fill="#a2a8b8">• Pitch Bend / CC / Vel</text>
+  <text x="490" y="248" font-size="11" fill="#a2a8b8">• Transpose ±48 st</text>
+  <text x="490" y="263" font-size="11" fill="#a2a8b8">• Zero Stuck Notes</text>
+
+  <rect x="480" y="284" width="156" height="78" rx="6" fill="#1b1d24" stroke="#454b5e"/>
+  <text x="490" y="304" font-size="13" font-weight="700" fill="#f0f2f6">LED Renderer</text>
+  <text x="490" y="322" font-size="11" fill="#a2a8b8">• MIDI-In + Local Mix</text>
+  <text x="490" y="338" font-size="11" fill="#a2a8b8">• Velocity Brightness</text>
+  <text x="490" y="354" font-size="11" fill="#ff6b9e">• ≤350 mA Limiter</text>
+
+  <rect x="480" y="376" width="156" height="62" rx="6" fill="#1b1d24" stroke="#454b5e"/>
+  <text x="490" y="396" font-size="13" font-weight="700" fill="#f0f2f6">SysEx Handler</text>
+  <text x="490" y="414" font-size="11" fill="#a2a8b8">F0 7D 50 4D … F7</text>
+  <text x="490" y="430" font-size="11" fill="#a2a8b8">Live Config + Boot</text>
+
+  <rect x="480" y="452" width="156" height="44" rx="6" fill="#1b1d24" stroke="#4ade80" stroke-width="1"/>
+  <text x="490" y="471" font-size="12.5" font-weight="700" fill="#4ade80">TinyUSB MIDI</text>
+  <text x="490" y="486" font-size="10.5" fill="#a2a8b8">Class-Compliant 500 mA</text>
+
+  <!-- Column 3: Host Ecosystem -->
+  <rect x="702" y="84" width="230" height="448" rx="12" fill="#ffffff" stroke="#d8dce3" stroke-width="1.5"/>
+  <text x="720" y="110" font-size="12" font-weight="700" fill="#747a8a" letter-spacing="0.06em">HOST ECOSYSTEM (USB-C)</text>
+
+  <rect x="720" y="130" width="194" height="106" rx="8" fill="#f6f7f9" stroke="#0070a8" stroke-width="1.5"/>
+  <text x="734" y="154" font-size="14" font-weight="700" fill="#16181d">DAWs &amp; Synths</text>
+  <text x="734" y="174" font-size="12" fill="#4e5361">Ableton, Logic, FL, Bitwig</text>
+  <text x="734" y="194" font-size="11.5" fill="#0070a8">← Note On/Off, Bend, CC</text>
+  <text x="734" y="212" font-size="11.5" fill="#c42462">→ Note Feedback (Lights)</text>
+
+  <rect x="720" y="256" width="194" height="112" rx="8" fill="#f6f7f9" stroke="#15803d" stroke-width="1.5"/>
+  <text x="734" y="280" font-size="14" font-weight="700" fill="#16181d">Web Configurator</text>
+  <text x="734" y="300" font-size="12" fill="#4e5361">Chrome / Edge / Firefox</text>
+  <text x="734" y="320" font-size="11.5" fill="#15803d">⇄ Web MIDI SysEx</text>
+  <text x="734" y="338" font-size="11.5" fill="#4e5361">Map Notes, RGB, Lights,</text>
+  <text x="734" y="354" font-size="11.5" fill="#4e5361">Save to Flash, Bootloader</text>
+
+  <rect x="720" y="388" width="194" height="108" rx="8" fill="#f6f7f9" stroke="#7e22ce" stroke-width="1.5"/>
+  <text x="734" y="412" font-size="14" font-weight="700" fill="#16181d">Web Tester &amp; Synth</text>
+  <text x="734" y="432" font-size="12" fill="#4e5361">Zero-Install Diagnostics</text>
+  <text x="734" y="452" font-size="11.5" fill="#7e22ce">• Built-in Web Audio Synth</text>
+  <text x="734" y="470" font-size="11.5" fill="#4e5361">• Pad Matrix + Light Chase</text>
+
+  <!-- Connecting Arrows: Hardware <-> Drivers -->
+  <line x1="226" y1="184" x2="306" y2="184" stroke="#0070a8" stroke-width="2" marker-end="url(#arrow-p1)"/>
+  <line x1="226" y1="267" x2="306" y2="267" stroke="#0070a8" stroke-width="2" marker-end="url(#arrow-p1)"/>
+  <line x1="308" y1="350" x2="228" y2="350" stroke="#c42462" stroke-width="2" marker-end="url(#arrow-p2)"/>
+  <line x1="308" y1="472" x2="228" y2="472" stroke="#c42462" stroke-width="2" marker-end="url(#arrow-p2)"/>
+
+  <!-- Connecting Arrows: Drivers <-> Core -->
+  <line x1="438" y1="210" x2="478" y2="210" stroke="#38bdf8" stroke-width="2"/>
+  <line x1="438" y1="260" x2="478" y2="235" stroke="#38bdf8" stroke-width="2"/>
+  <line x1="480" y1="336" x2="440" y2="336" stroke="#ff6b9e" stroke-width="2"/>
+  <line x1="480" y1="414" x2="440" y2="414" stroke="#fbbf24" stroke-width="2"/>
+
+  <!-- Connecting Arrows: USB-MIDI <-> Host -->
+  <path d="M636 474 H682 V183 H718" fill="none" stroke="#0070a8" stroke-width="2.2" marker-end="url(#arrow-p1)"/>
+  <path d="M682 312 H718" fill="none" stroke="#4e5361" stroke-width="2.2" marker-end="url(#arrow-dark)" marker-start="url(#arrow-dark)"/>
+  <path d="M682 442 H718" fill="none" stroke="#0070a8" stroke-width="2.2" marker-end="url(#arrow-p1)"/>
+  <rect x="652" y="228" width="44" height="22" rx="4" fill="#eceef2" stroke="#b7bdc9"/>
+  <text x="674" y="243" font-size="11" font-weight="700" fill="#16181d" text-anchor="middle">USB</text>
+</svg>

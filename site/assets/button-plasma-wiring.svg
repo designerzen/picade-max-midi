@@ -1,0 +1,139 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 560" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" role="img" aria-labelledby="title desc">
+  <title id="title">Picade Max MIDI Complete Hardware Wiring Guide</title>
+  <desc id="desc">Wiring overview for the Picade Max USB Controller showing: 1) Arcade button switch wired across its own COM and NO terminals to a single button pin pair on the board (not to ground); 2) Plasma illuminated buttons daisy-chained from the board Plasma socket into IN, then OUT to IN along the chain; 3) Rotary dial wired to ground, ADC2, ADC1, ADC0 with 3V3 left empty.</desc>
+
+  <!-- Canvas -->
+  <rect width="920" height="560" rx="14" fill="#eceef2"/>
+
+  <!-- Header -->
+  <text x="32" y="40" font-size="22" font-weight="700" fill="#16181d">Complete Hardware Wiring Overview</text>
+  <text x="32" y="62" font-size="13.5" fill="#b91c1c" font-weight="600">SAFETY: Always unplug the USB-C cable before connecting or moving any wires.</text>
+
+  <!-- Main Controller PCB -->
+  <rect x="32" y="88" width="856" height="170" rx="12" fill="#1e2028"/>
+  <text x="56" y="122" font-size="18" font-weight="700" fill="#ffffff">Picade Max USB Controller</text>
+  <text x="56" y="142" font-size="12" fill="#a2a8b8">RP2040 · Bus-powered 500 mA USB-MIDI</text>
+
+  <!-- USB-C Connector -->
+  <rect x="56" y="168" width="88" height="66" rx="8" fill="#c9ccd3" stroke="#7d818c" stroke-width="1.5"/>
+  <text x="100" y="206" font-size="14" font-weight="700" fill="#16181d" text-anchor="middle">USB-C</text>
+
+  <!-- Dial Header Block -->
+  <rect x="172" y="176" width="212" height="58" rx="6" fill="#101217" stroke="#363a47"/>
+  <text x="278" y="166" font-size="12" font-weight="700" fill="#38bdf8" text-anchor="middle">DIAL / ADC HEADER</text>
+  <g font-size="11" font-weight="700" text-anchor="middle">
+    <rect x="182" y="188" width="34" height="34" rx="4" fill="#242731"/>
+    <text x="199" y="209" fill="#ffffff">⊖</text>
+    <rect x="222" y="188" width="34" height="34" rx="4" fill="#d3202f"/>
+    <text x="239" y="209" fill="#ffffff">ADC2</text>
+    <rect x="262" y="188" width="34" height="34" rx="4" fill="#ffd21f"/>
+    <text x="279" y="209" fill="#16181d">ADC1</text>
+    <rect x="302" y="188" width="34" height="34" rx="4" fill="#1f56c4"/>
+    <text x="319" y="209" fill="#ffffff">ADC0</text>
+    <rect x="342" y="188" width="34" height="34" rx="4" fill="none" stroke="#f87171" stroke-width="1.5" stroke-dasharray="4 3"/>
+    <text x="359" y="209" fill="#f87171">3V3</text>
+  </g>
+
+  <!-- Button Matrix Block -->
+  <rect x="414" y="176" width="256" height="58" rx="6" fill="#101217" stroke="#363a47"/>
+  <text x="542" y="166" font-size="12" font-weight="700" fill="#38bdf8" text-anchor="middle">BUTTON MATRIX (P1 &amp; P2)</text>
+  <g fill="#242731" stroke="#454b5e">
+    <rect x="428" y="188" width="48" height="34" rx="4" stroke="#38bdf8" stroke-width="1.5"/>
+    <rect x="486" y="188" width="48" height="34" rx="4"/>
+    <rect x="544" y="188" width="48" height="34" rx="4"/>
+    <rect x="602" y="188" width="54" height="34" rx="4"/>
+  </g>
+  <g font-size="10.5" fill="#f0f2f6" text-anchor="middle" font-weight="600">
+    <text x="452" y="209">Btn Pair</text>
+    <text x="510" y="209">Btn Pair</text>
+    <text x="568" y="209">Btn Pair</text>
+    <text x="629" y="209">Joystick</text>
+  </g>
+
+  <!-- Plasma Socket Block -->
+  <rect x="700" y="176" width="160" height="58" rx="6" fill="#101217" stroke="#ff6b9e" stroke-width="1.5"/>
+  <text x="780" y="166" font-size="12" font-weight="700" fill="#ff6b9e" text-anchor="middle">PLASMA LED HEADER</text>
+  <text x="780" y="209" font-size="12" font-weight="700" fill="#ffffff" text-anchor="middle">SPI0 OUT (5V · CLK · DAT · GND)</text>
+
+  <!-- SECTION 1: Dial Card -->
+  <rect x="32" y="308" width="268" height="224" rx="12" fill="#ffffff" stroke="#d8dce3" stroke-width="1.5"/>
+  <text x="50" y="336" font-size="15" font-weight="700" fill="#16181d">1. Rotary Dial (Optional)</text>
+  <text x="50" y="356" font-size="12" fill="#4e5361">Passive encoder (connects to ground)</text>
+  <g font-size="12.5" fill="#16181d">
+    <circle cx="58" cy="382" r="5" fill="#17181c"/><text x="72" y="386"><tspan font-weight="700">Black</tspan> → ⊖ (Ground)</text>
+    <circle cx="58" cy="406" r="5" fill="#d3202f"/><text x="72" y="410"><tspan font-weight="700">Red</tspan> → ADC2 (Push · GPIO 29)</text>
+    <circle cx="58" cy="430" r="5" fill="#ffd21f" stroke="#b98a00"/><text x="72" y="434"><tspan font-weight="700">Yellow</tspan> → ADC1 (A · GPIO 28)</text>
+    <circle cx="58" cy="454" r="5" fill="#1f56c4"/><text x="72" y="458"><tspan font-weight="700">Blue</tspan> → ADC0 (B · GPIO 27)</text>
+  </g>
+  <rect x="48" y="476" width="236" height="40" rx="6" fill="#fef2f2" stroke="#f87171"/>
+  <text x="60" y="494" font-size="11.5" font-weight="700" fill="#b91c1c">✕ Leave 3V3 completely empty</text>
+  <text x="60" y="509" font-size="11" fill="#7f1d1d">Connecting to 3V3 risks a power short.</text>
+
+  <!-- SECTION 2: Arcade Button Card -->
+  <rect x="326" y="308" width="268" height="224" rx="12" fill="#ffffff" stroke="#d8dce3" stroke-width="1.5"/>
+  <text x="344" y="336" font-size="15" font-weight="700" fill="#16181d">2. Arcade Buttons (Matrix)</text>
+  <text x="344" y="356" font-size="12" fill="#4e5361">Each button uses its own 2-pin pair</text>
+
+  <!-- Microswitch illustration -->
+  <rect x="378" y="376" width="164" height="72" rx="8" fill="#242731"/>
+  <rect x="434" y="366" width="52" height="12" rx="3" fill="#0070a8"/>
+  <text x="460" y="405" font-size="12" font-weight="700" fill="#ffffff" text-anchor="middle">Microswitch</text>
+  <!-- Terminals -->
+  <rect x="396" y="432" width="38" height="22" rx="3" fill="#d9dce2"/>
+  <text x="415" y="447" font-size="11" font-weight="700" fill="#16181d" text-anchor="middle">COM</text>
+  <rect x="446" y="432" width="38" height="22" rx="3" fill="#d9dce2"/>
+  <text x="465" y="447" font-size="11" font-weight="700" fill="#16181d" text-anchor="middle">NO</text>
+  <rect x="496" y="432" width="32" height="22" rx="3" fill="#4e5361"/>
+  <text x="512" y="447" font-size="10.5" fill="#d9dce2" text-anchor="middle">NC</text>
+
+  <rect x="342" y="468" width="236" height="48" rx="6" fill="#eff6ff" stroke="#93c5fd"/>
+  <text x="354" y="486" font-size="11.5" font-weight="700" fill="#0070a8">Wire COM + NO to one pair</text>
+  <text x="354" y="503" font-size="11" fill="#1e3a8a">Matrix-scanned: do NOT wire to GND.</text>
+
+  <!-- SECTION 3: Plasma Chain Card -->
+  <rect x="620" y="308" width="268" height="224" rx="12" fill="#ffffff" stroke="#d8dce3" stroke-width="1.5"/>
+  <text x="638" y="336" font-size="15" font-weight="700" fill="#16181d">3. Plasma Lights (Chain)</text>
+  <text x="638" y="356" font-size="12" fill="#4e5361">Daisy-chain up to 32 illuminated buttons</text>
+
+  <!-- 3 Plasma nodes -->
+  <g transform="translate(638, 382)">
+    <rect x="0" y="0" width="64" height="58" rx="8" fill="#1e2028" stroke="#c42462" stroke-width="2"/>
+    <text x="32" y="22" font-size="11" font-weight="700" fill="#ff6b9e" text-anchor="middle">Light 1</text>
+    <text x="12" y="46" font-size="10" font-weight="700" fill="#4ade80">IN</text>
+    <text x="38" y="46" font-size="10" fill="#a2a8b8">OUT</text>
+
+    <line x1="64" y1="30" x2="84" y2="30" stroke="#c42462" stroke-width="3"/>
+
+    <rect x="84" y="0" width="64" height="58" rx="8" fill="#1e2028" stroke="#c42462" stroke-width="2"/>
+    <text x="116" y="22" font-size="11" font-weight="700" fill="#ff6b9e" text-anchor="middle">Light 2</text>
+    <text x="96" y="46" font-size="10" font-weight="700" fill="#4ade80">IN</text>
+    <text x="122" y="46" font-size="10" fill="#a2a8b8">OUT</text>
+
+    <line x1="148" y1="30" x2="168" y2="30" stroke="#c42462" stroke-width="3"/>
+
+    <rect x="168" y="0" width="64" height="58" rx="8" fill="#1e2028" stroke="#0070a8" stroke-width="2"/>
+    <text x="200" y="22" font-size="11" font-weight="700" fill="#38bdf8" text-anchor="middle">Light N</text>
+    <text x="180" y="46" font-size="10" font-weight="700" fill="#4ade80">IN</text>
+    <text x="206" y="46" font-size="10" fill="#a2a8b8">OUT</text>
+  </g>
+
+  <rect x="636" y="460" width="236" height="56" rx="6" fill="#fdf2f8" stroke="#f9a8d4"/>
+  <text x="648" y="478" font-size="11.5" font-weight="700" fill="#c42462">Board → IN, then OUT → IN</text>
+  <text x="648" y="494" font-size="11" fill="#831843">Any physical order works! Use "Start</text>
+  <text x="648" y="508" font-size="11" fill="#831843">matching" in Configure to pair each light.</text>
+
+  <!-- Routing Wires from PCB to Cards -->
+  <g fill="none" stroke-linecap="round">
+    <!-- Dial bundle -->
+    <path d="M259 234 V276 C259 292 166 286 166 308" stroke="#eceef2" stroke-width="12"/>
+    <path d="M259 234 V276 C259 292 166 286 166 308" stroke="#4e5361" stroke-width="4" stroke-dasharray="6 4"/>
+    <!-- Button pair wires -->
+    <path d="M444 234 V274 C444 292 415 292 415 308" stroke="#eceef2" stroke-width="10"/>
+    <path d="M444 234 V274 C444 292 415 292 415 308" stroke="#0070a8" stroke-width="4"/>
+    <path d="M460 234 V274 C460 292 465 292 465 308" stroke="#eceef2" stroke-width="10"/>
+    <path d="M460 234 V274 C460 292 465 292 465 308" stroke="#38bdf8" stroke-width="4"/>
+    <!-- Plasma cable -->
+    <path d="M780 234 V274 C780 292 754 292 754 308" stroke="#eceef2" stroke-width="12"/>
+    <path d="M780 234 V274 C780 292 754 292 754 308" stroke="#c42462" stroke-width="5"/>
+  </g>
+</svg>

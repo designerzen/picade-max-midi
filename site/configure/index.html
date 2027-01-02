@@ -4,39 +4,75 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Configure · Picade Max MIDI</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%231e2028'/><circle cx='11' cy='16' r='5' fill='%2338bdf8'/><circle cx='21' cy='16' r='5' fill='%23ff6b9e'/></svg>">
 <link rel="stylesheet" href="../assets/style.css">
 </head>
 <body>
-<nav><a href="../">Picade Max MIDI</a><a href="../test/">Test</a><a href="./" aria-current="page">Configure</a></nav>
+<nav>
+  <a href="../">Picade Max MIDI</a>
+  <a href="../test/">Test</a>
+  <a href="./" aria-current="page">Configure</a>
+  <a href="https://github.com/designerzen/picade-max-midi">Source</a>
+</nav>
 <h1>Configure</h1>
 <p>Choose what each button plays and how it lights. Plug in a board running the <a href="../#install">MIDI firmware</a>, then connect.</p>
+
+<div id="browser-warn" class="callout danger" hidden>
+  <strong>Web MIDI is not supported in this browser</strong>
+  Open this page in <b>Chrome</b>, <b>Edge</b>, or <b>Firefox</b> on a desktop computer to connect to your Picade Max MIDI.
+</div>
+
 <div class="bar">
   <span id="status" role="status">Not connected</span>
+  <span id="fw-badge" class="badge num" hidden></span>
+  <span id="dirty-badge" class="badge warn" hidden>Unsaved changes</span>
   <button id="connect" class="primary">Connect</button>
   <button id="save" disabled>Save to board</button>
   <button id="defaults" disabled>Load defaults</button>
   <button id="bootloader" disabled>Update firmware…</button>
 </div>
+
 <main id="main" hidden>
-  <p>Changes take effect at once, but are lost at power-off until you choose <b>Save to board</b>. Press a button on the cabinet to highlight its row.</p>
+  <p class="dim">Changes take effect live on the board, and are stored permanently once you click <b>Save to board</b>. Press any physical button to highlight its row.</p>
+
+  <div class="card">
+    <h2 style="margin-top:0">Quick Templates &amp; Backup</h2>
+    <p class="dim" style="margin-top:0">Apply a ready-made musical layout in one click, or back up and share your cabinet configuration as JSON.</p>
+    <div class="toolbar">
+      <select id="template" aria-label="Configuration template">
+        <option value="">Choose a musical template…</option>
+        <option value="drums">GM Drum Rack (Notes 36–73, Ch 1)</option>
+        <option value="pentatonic">C Minor Pentatonic (No wrong notes)</option>
+        <option value="duet">2-Player Split Duet (P1 Ch 1 · P2 Ch 2)</option>
+        <option value="colours">Reset Colours (P1 Cyan · P2 Magenta)</option>
+      </select>
+      <button id="apply-template">Apply template</button>
+      <button id="export-json">Export JSON</button>
+      <button id="import-json">Import JSON…</button>
+      <input type="file" id="import-file" accept=".json,application/json" hidden>
+    </div>
+  </div>
+
   <h2>Match lights to buttons</h2>
-  <p>Lights are numbered in the order they are chained together, which differs between cabinets. Start this and each light in turn shows white. Press the button that is lit to pair them.</p>
+  <p>Lights are numbered in the order they are chained together. Start matching and each light turns white in turn—press the lit button to pair them.</p>
   <p><button id="learn">Start matching</button> <button id="learn-skip" hidden>Skip this light</button></p>
+
   <h2>Settings</h2>
   <div class="settings" id="settings"></div>
+
   <h2>Buttons</h2>
   <div class="scroll"><table>
-    <thead><tr><th>Control</th><th>Channel</th><th>Note</th><th>Light</th><th>Colour</th><th></th></tr></thead>
+    <thead><tr><th>Control</th><th>Channel</th><th>Note</th><th>Light</th><th>Colour</th><th>Test</th></tr></thead>
     <tbody id="controls"></tbody>
   </table></div>
 </main>
+
 <script type="module">
-import { NO_LIGHT, connectBoard, controlName, noteName, toHex } from '../assets/picade-midi.js';
+import { NO_LIGHT, connectBoard, controlName, noteName, toHex, fromHex } from '../assets/picade-midi.js';
 
 const LIGHTS = 32;
 const onOff = ['Off', 'On'];
 
-// Indexed by setting ID. `offset` converts to the number people expect to see.
 const SETTINGS = [
   { label: 'Lights respond to', options: ['Nothing', 'MIDI in', 'Button presses', 'Both'] },
   { label: 'Light brightness', min: 0, max: 31 },
@@ -59,19 +95,36 @@ const SETTINGS = [
 
 const $ = (id) => document.getElementById(id);
 const status = (text) => { $('status').textContent = text; };
-const fromHex = (hex) => {
-  const [r, g, b] = [1, 3, 5].map((i) => Math.round(parseInt(hex.slice(i, i + 2), 16) * 127 / 255));
-  return { r, g, b };
-};
+
+if (!navigator.requestMIDIAccess) {
+  $('browser-warn').hidden = false;
+  $('connect').disabled = true;
+}
 
 let board = null;
+let settings = [];
 let controls = [];
 let rows = [];
-let learning = null;  // { light, timer } while matching lights
+let learning = null;
+let dirty = false;
 
-async function attempt(action, done) {
+function setDirty(value) {
+  dirty = value;
+  $('dirty-badge').hidden = !dirty;
+  $('save').classList.toggle('primary', dirty && Boolean(board));
+  $('connect').classList.toggle('primary', !board);
+}
+
+window.addEventListener('beforeunload', (event) => {
+  if (!dirty || !board) return;
+  event.preventDefault();
+  event.returnValue = '';
+});
+
+async function attempt(action, done, markDirty = false) {
   try {
     await action();
+    if (markDirty) setDirty(true);
     if (done) status(done);
   } catch (error) {
     status(error.message);
@@ -104,7 +157,10 @@ function showSetting(id, value) {
     input = numberInput(value + offset, min, max, label);
   }
   input.onchange = () => {
-    if (input.reportValidity()) attempt(() => board.setSetting(id, Number(input.value) - offset), 'Changed, not saved yet');
+    if (!input.reportValidity()) return;
+    const raw = Number(input.value) - offset;
+    settings[id] = raw;
+    attempt(() => board.setSetting(id, raw), 'Changed, not saved yet', true);
   };
   row.append(label, input);
   $('settings').append(row);
@@ -120,6 +176,7 @@ function showControl(id) {
   const channel = numberInput(control.channel + 1, 1, 16, `${name} channel`);
   const note = numberInput(control.note, 0, 127, `${name} note`);
   const noteText = document.createElement('span');
+  noteText.className = 'dim';
   const light = document.createElement('select');
   light.setAttribute('aria-label', `${name} light`);
   light.add(new Option('None', NO_LIGHT));
@@ -135,7 +192,7 @@ function showControl(id) {
       channel: channel.value - 1, note: Number(note.value), light: Number(light.value), ...fromHex(colour.value),
     });
     describe();
-    attempt(() => board.setControl(id, control), 'Changed, not saved yet');
+    attempt(() => board.setControl(id, control), 'Changed, not saved yet', true);
   };
   for (const input of [channel, note, light, colour]) input.onchange = update;
   describe();
@@ -155,23 +212,26 @@ function showControl(id) {
   cell(name); cell(channel); cell(note, noteText); cell(light); cell(colour); cell(find, ' ', test);
 }
 
-async function load() {
-  status('Reading configuration…');
-  const settings = [];
-  for (let i = 0; i < SETTINGS.length; i++) settings.push(await board.getSetting(i));
-  controls = await board.getControls();
+function renderAll() {
   $('settings').replaceChildren();
   $('controls').replaceChildren();
   rows = [];
   settings.forEach((value, id) => showSetting(id, value));
   controls.forEach((_, id) => showControl(id));
+}
+
+async function load() {
+  status('Reading configuration…');
+  settings = [];
+  for (let i = 0; i < SETTINGS.length; i++) settings.push(await board.getSetting(i));
+  controls = await board.getControls();
+  renderAll();
   status('Connected');
 }
 
 function showLight(light) {
   clearInterval(learning?.timer);
   const show = () => attempt(() => board.locate(light));
-  // The board stops showing a light after three seconds.
   learning = { light, timer: setInterval(show, 2500) };
   status(`Light ${light + 1} of ${LIGHTS}: press the button that is lit white`);
   show();
@@ -186,7 +246,7 @@ function stopLearning() {
 
 function finishLearning() {
   stopLearning();
-  return attempt(load, 'Matching finished, not saved yet');
+  return attempt(load, 'Matching finished, not saved yet', true);
 }
 
 function nextLight() {
@@ -203,14 +263,17 @@ function pairLight(id) {
     else return;
     changed.push(other);
   });
-  // The client queues these ahead of whatever is asked next.
-  for (const other of changed) attempt(() => board.setControl(other, controls[other]));
+  for (const other of changed) attempt(() => board.setControl(other, controls[other]), null, true);
   nextLight();
 }
 
 function setConnected(connected) {
   $('main').hidden = !connected;
   for (const id of ['save', 'defaults', 'bootloader']) $(id).disabled = !connected;
+  const fw = board?.deviceInfo?.firmwareVersion;
+  $('fw-badge').hidden = !connected || !fw;
+  if (fw) $('fw-badge').textContent = `FW v${fw}`;
+  setDirty(false);
 }
 
 function disconnect(text) {
@@ -235,6 +298,79 @@ function onMessage(type, channel, note, velocity) {
   if (pressed && learning && matches.length) pairLight(matches[0]);
 }
 
+// One-click musical templates
+const PENTATONIC = [0, 3, 5, 7, 10];  // C Minor Pentatonic
+$('apply-template').onclick = () => {
+  const kind = $('template').value;
+  if (!kind || !board) return;
+  attempt(async () => {
+    status('Applying template…');
+    for (let id = 0; id < controls.length; id++) {
+      const c = controls[id];
+      const p1 = id < controls.length / 2;
+      if (kind === 'drums') {
+        c.channel = 0;
+        c.note = 36 + id;
+      } else if (kind === 'pentatonic') {
+        const idx = id % (controls.length / 2);
+        const base = p1 ? 48 : 60;  // C3 for P1, C4 for P2
+        c.channel = 0;
+        c.note = Math.min(127, base + Math.floor(idx / 5) * 12 + PENTATONIC[idx % 5]);
+      } else if (kind === 'duet') {
+        const idx = id % (controls.length / 2);
+        c.channel = p1 ? 0 : 1;
+        c.note = 48 + idx;
+      } else if (kind === 'colours') {
+        c.r = p1 ? 0 : 127;
+        c.g = p1 ? 90 : 20;
+        c.b = p1 ? 127 : 70;
+      }
+      await board.setControl(id, c);
+    }
+    renderAll();
+  }, 'Template applied — click Save to board to keep it', true);
+};
+
+// JSON Export / Import
+$('export-json').onclick = () => {
+  const payload = {
+    format: 'picade-max-midi-config',
+    version: 1,
+    exportedAt: new Date().toISOString(),
+    settings,
+    controls,
+  };
+  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+  const a = Object.assign(document.createElement('a'), {
+    href: URL.createObjectURL(blob),
+    download: 'picade-max-midi-config.json',
+  });
+  a.click();
+  URL.revokeObjectURL(a.href);
+  status('Configuration exported to JSON');
+};
+
+$('import-json').onclick = () => $('import-file').click();
+$('import-file').onchange = async (event) => {
+  const file = event.target.files?.[0];
+  event.target.value = '';
+  if (!file || !board) return;
+  attempt(async () => {
+    const data = JSON.parse(await file.text());
+    if (data.format !== 'picade-max-midi-config' || !Array.isArray(data.settings) || !Array.isArray(data.controls)) {
+      throw new Error('Invalid configuration file');
+    }
+    status('Importing configuration…');
+    for (let i = 0; i < Math.min(data.settings.length, SETTINGS.length); i++) {
+      await board.setSetting(i, data.settings[i]);
+    }
+    for (let id = 0; id < Math.min(data.controls.length, controls.length); id++) {
+      await board.setControl(id, data.controls[id]);
+    }
+    await load();
+  }, 'Imported — click Save to board to keep it', true);
+};
+
 $('connect').onclick = async () => {
   disconnect('Connecting…');
   try {
@@ -247,24 +383,26 @@ $('connect').onclick = async () => {
 };
 
 $('learn').onclick = () => {
-  if (learning) {
-    finishLearning();
-    return;
-  }
+  if (learning) { finishLearning(); return; }
   $('learn').textContent = 'Finish';
   $('learn-skip').hidden = false;
   showLight(0);
 };
 $('learn-skip').onclick = nextLight;
 
-$('save').onclick = () => attempt(() => board.save(), 'Saved to the board');
+$('save').onclick = () => attempt(async () => {
+  await board.save();
+  setDirty(false);
+}, 'Saved to the board');
+
 $('defaults').onclick = () => {
   stopLearning();
   attempt(async () => {
     await board.defaults();
     await load();
-  }, 'Defaults loaded, not saved yet');
+  }, 'Defaults loaded, not saved yet', true);
 };
+
 $('bootloader').onclick = () => {
   if (confirm('Restart the board as a USB drive? It stops working until you copy a UF2 file to it or press RESET.')) {
     attempt(() => board.bootloader(), 'Copy the UF2 file to the RPI-RP2 drive');

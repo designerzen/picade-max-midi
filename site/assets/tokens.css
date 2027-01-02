@@ -1,0 +1,61 @@
+/* Picade Max MIDI — Official Design System Tokens (v1.0)
+ * Import at the top of style.css: @import './tokens.css';
+ * Zero build step; supports automatic Light & Dark modes via light-dark().
+ */
+
+:root {
+  color-scheme: light dark;
+
+  /* Surfaces */
+  --surface-canvas: light-dark(#f6f7f9, #121318);
+  --surface-card:   light-dark(#ffffff, #1b1d24);
+  --surface-subtle: light-dark(#eceef2, #242731);
+
+  /* Ink */
+  --ink-primary:    light-dark(#16181d, #f0f2f6);
+  --ink-secondary:  light-dark(#4e5361, #a2a8b8);
+  --ink-muted:      light-dark(#747a8a, #707688);
+
+  /* Borders */
+  --border-subtle:  light-dark(#d8dce3, #2e323f);
+  --border-strong:  light-dark(#b7bdc9, #454b5e);
+
+  /* Hardware-Aligned Accents */
+  --accent-p1:      light-dark(#0070a8, #38bdf8);
+  --accent-p1-ink:  light-dark(#ffffff, #0a1f2b);
+  --accent-p2:      light-dark(#c42462, #ff6b9e);
+
+  /* Dial Mode LEDs */
+  --mode-bend:      light-dark(#1d4ed8, #3b82f6);
+  --mode-velocity:  light-dark(#15803d, #22c55e);
+  --mode-cc:        light-dark(#7e22ce, #c084fc);
+  --mode-transpose: light-dark(#c2410c, #fb923c);
+
+  /* Semantic Status */
+  --status-ok:      light-dark(#15803d, #4ade80);
+  --status-warn:    light-dark(#b45309, #fbbf24);
+  --status-danger:  light-dark(#b91c1c, #f87171);
+  --status-hit:     light-dark(#ccebf9, #13425b);
+
+  /* Typography */
+  --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  --font-mono: ui-monospace, 'SFMono-Regular', Consolas, 'Liberation Mono', monospace;
+
+  /* Spacing Scale (4px base) */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-12: 3rem;
+
+  /* Radii */
+  --radius-sm:   4px;
+  --radius-md:   8px;
+  --radius-lg:   12px;
+  --radius-full: 9999px;
+
+  /* Focus Ring */
+  --focus-ring: 0 0 0 2px var(--surface-canvas), 0 0 0 4px var(--accent-p1);
+}

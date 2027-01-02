@@ -99,20 +99,25 @@ void picade_init() {
     pio_sm_set_enabled(pio, sm, true);
 }
 
-// Presses are reported at once, so debouncing never adds latency. A release is
-// only reported after the input has stayed low for the whole history.
+// Asymmetric debounce: requires 2 consecutive 1 ms scans to confirm a press
+// (eliminates 1 ms EMI / loose-wire glitches while keeping latency < 2 ms),
+// and 5 consecutive low scans to confirm a release.
 uint64_t picade_read_buttons() {
     static uint64_t history[DEBOUNCE_MS] = {0};
     static uint index = 0;
+    static uint64_t debounced = 0;
 
     uint64_t scan = 0;
     for (uint i = 0; i < SCAN_BYTES; i++) scan |= uint64_t(scan_data[i]) << (i * 8);
+    const uint prev = (index + DEBOUNCE_MS - 1) % DEBOUNCE_MS;
     history[index] = scan;
+    const uint64_t press_confirm = history[index] & history[prev];
     index = (index + 1) % DEBOUNCE_MS;
 
-    uint64_t merged = 0;
-    for (uint64_t entry : history) merged |= entry;
-    return merged;
+    uint64_t release_mask = 0;
+    for (uint64_t entry : history) release_mask |= entry;
+    debounced = (debounced & release_mask) | press_confirm;
+    return debounced;
 }
 
 int picade_read_encoder() {

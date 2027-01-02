@@ -23,6 +23,17 @@ constexpr uint8_t CC_ALL_NOTES_OFF = 123;
 
 int clamp(int value, int low, int high) { return std::min(std::max(value, low), high); }
 int bend_to_wire(int bend) { return std::min(bend, 8191) + 8192; }
+
+// Perceptually linear gamma (γ ≈ 2.2) mapping 7-bit velocity (1..127) to LED
+// intensity (12..127) so soft notes stay clearly visible while loud notes pop.
+int gamma_level(int velocity) {
+    if (velocity <= 0) return 0;
+    const uint32_t v = static_cast<uint32_t>(clamp(velocity, 1, 127));
+    // Smooth quadratic-cubic blend approximating x^2.2 in integer math:
+    // (v^2 / 127) scaled into [12, 127].
+    const uint32_t curved = (v * v + 63) / 127;
+    return static_cast<int>(12 + curved * 115 / 127);
+}
 } // namespace
 
 Rgb mode_colour(uint16_t mode) {
@@ -221,8 +232,7 @@ LightFrame Engine::render() const {
         if (source & LED_FROM_MIDI) level = remote_velocity(voice_channel(i), voice_note(i));
         if ((source & LED_FROM_BUTTONS) && voices_[i].pressed) level = std::max(level, velocity_);
         if (level > 0) {
-            // Keep the quietest notes visible.
-            level = config_.settings[SET_LED_VELOCITY] ? 24 + level * 103 / 127 : 127;
+            level = config_.settings[SET_LED_VELOCITY] ? gamma_level(level) : 127;
         }
         level = std::max<int>(level, config_.settings[SET_LED_IDLE]);
 

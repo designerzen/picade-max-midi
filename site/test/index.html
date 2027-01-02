@@ -3,46 +3,71 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Test · Picade Max MIDI</title>
+<title>Test &amp; Play · Picade Max MIDI</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%231e2028'/><circle cx='11' cy='16' r='5' fill='%2338bdf8'/><circle cx='21' cy='16' r='5' fill='%23ff6b9e'/></svg>">
 <link rel="stylesheet" href="../assets/style.css">
 <style>
   .players { display: grid; grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr)); gap: 1rem 2.5rem; }
-  .pads { display: grid; grid-template-columns: repeat(5, 1fr); gap: .5rem; }
-  .pad { aspect-ratio: 1; padding: 0; border: 3px solid var(--line); border-radius: 50%; font-size: .8rem; line-height: 1.2; }
-  .pad small { display: block; opacity: .75; }
+  .pads { display: grid; grid-template-columns: repeat(5, 1fr); gap: .55rem; }
+  .pad { aspect-ratio: 1; padding: 0; border: 3px solid var(--border-subtle); border-radius: 50%; font-size: .8rem; line-height: 1.2; flex-direction: column; }
+  .pad small { display: block; opacity: .75; font-variant-numeric: tabular-nums; }
   .pad.seen { border-color: var(--colour); }
   .pad.on { background: var(--colour); color: #fff; text-shadow: 0 0 3px #000, 0 0 3px #000; }
-  .dial { display: grid; grid-template-columns: max-content minmax(4rem, 20rem) 6.5rem; gap: .4rem 1rem; align-items: center; }
+  .dial { display: grid; grid-template-columns: max-content minmax(4rem, 20rem) 7.5rem; gap: .45rem 1rem; align-items: center; }
   meter { width: 100%; }
-  #log { height: 12rem; overflow: auto; margin: 0; padding: .5rem .75rem; background: var(--card); border: 1px solid var(--line); border-radius: 8px; font: .85rem/1.5 ui-monospace, Consolas, monospace; }
+  #log { height: 12rem; overflow: auto; margin: 0; padding: .6rem .8rem; background: var(--surface-card); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); font: .85rem/1.5 var(--font-mono); font-variant-numeric: tabular-nums; }
 </style>
 </head>
 <body>
-<nav><a href="../">Picade Max MIDI</a><a href="./" aria-current="page">Test</a><a href="../configure/">Configure</a></nav>
+<nav>
+  <a href="../">Picade Max MIDI</a>
+  <a href="./" aria-current="page">Test</a>
+  <a href="../configure/">Configure</a>
+  <a href="https://github.com/designerzen/picade-max-midi">Source</a>
+</nav>
 <h1>Test and play</h1>
-<p>Check every button, light and the dial, and hear them straight away with the built-in synth. Plug in a board running the <a href="../#install">MIDI firmware</a>, then connect.</p>
+<p>Check every button, Plasma light, and the rotary dial—and hear them straight away with the built-in Web Audio synth. Plug in a board running the <a href="../#install">MIDI firmware</a>, then connect.</p>
+
+<div id="browser-warn" class="callout danger" hidden>
+  <strong>Web MIDI is not supported in this browser</strong>
+  Open this page in <b>Chrome</b>, <b>Edge</b>, or <b>Firefox</b> on a desktop computer to connect to your Picade Max MIDI.
+</div>
+
 <div class="bar">
   <span id="status" role="status">Not connected</span>
+  <span id="fw-badge" class="badge num" hidden></span>
   <label><input type="checkbox" id="sound" checked> Sound</label>
+  <select id="voice" aria-label="Synth sound">
+    <option value="synth">Warm Synth</option>
+    <option value="drums">Drum Kit</option>
+    <option value="arcade">Arcade Lead</option>
+  </select>
   <button id="chase" disabled>Run light test</button>
   <button id="connect" class="primary">Connect</button>
 </div>
+
+<div id="led-warn" class="callout warn" hidden>
+  <strong>MIDI-in lighting is currently disabled on this board</strong>
+  The light test sends MIDI notes to your board. Enable <code>MIDI in</code> under <b>Lights respond to</b> in <a href="../configure/">Configure</a> to see the lights react.
+</div>
+
 <main id="main" hidden>
   <h2>Buttons</h2>
-  <p><b id="count"></b> Press each one on the cabinet: its outline stays coloured once it has worked. Click a button here to light the real one.</p>
+  <p><b id="count" class="num"></b> Press each button on the cabinet: its ring stays coloured once tested. Click any pad below to light the physical button.</p>
   <div class="players">
     <section><h3>Player 1</h3><div class="pads"></div></section>
     <section><h3>Player 2</h3><div class="pads"></div></section>
   </div>
   <h2>Dial</h2>
-  <p>Turn it to move a value, and press it to change mode. Nothing moves here in velocity or transpose mode, because those only change the notes that follow.</p>
-  <div class="dial">
+  <p>Turn the dial to test Pitch Bend (Blue) or Control Change (Purple). Press to cycle modes; Velocity (Green) and Transpose (Orange) affect the notes that follow.</p>
+  <div class="dial num">
     <span>Pitch bend</span><meter id="bend" min="-8192" max="8191" value="0" aria-label="Pitch bend"></meter><span id="bend-text">0</span>
     <span>Control change</span><meter id="cc" min="0" max="127" value="0" aria-label="Control change"></meter><span id="cc-text">0</span>
   </div>
   <h2>Messages</h2>
   <pre id="log" tabindex="0" aria-label="MIDI messages, newest first"></pre>
 </main>
+
 <script type="module">
 import { CONTROL_NAMES, connectBoard, controlName, noteName, toHex } from '../assets/picade-midi.js';
 
@@ -50,9 +75,15 @@ const $ = (id) => document.getElementById(id);
 const status = (text) => { $('status').textContent = text; };
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
+if (!navigator.requestMIDIAccess) {
+  $('browser-warn').hidden = false;
+  $('connect').disabled = true;
+}
+
 let board = null;
 let controls = [];
 let pads = [];
+let ledSource = 3;
 let audio = null;
 let speaker = null;
 let bend = 0;  // Semitones
@@ -61,11 +92,47 @@ const voices = new Map();
 function startAudio() {
   if (!audio) {
     audio = new AudioContext({ latencyHint: 'interactive' });
-    // Many buttons held together would otherwise clip.
     speaker = new DynamicsCompressorNode(audio);
     speaker.connect(audio.destination);
   }
   audio.resume();
+}
+
+function playDrum(note, velocity) {
+  const now = audio.currentTime;
+  const vol = 0.45 * velocity / 127;
+  const kind = note % 4;
+  if (kind === 0) {
+    // Kick
+    const osc = new OscillatorNode(audio, { frequency: 140 });
+    const gain = new GainNode(audio, { gain: vol });
+    osc.frequency.exponentialRampToValueAtTime(38, now + 0.14);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+    osc.connect(gain).connect(speaker);
+    osc.start(now);
+    osc.stop(now + 0.24);
+  } else if (kind === 1 || kind === 2) {
+    // Snare / Hi-hat via filtered noise burst
+    const len = kind === 1 ? 0.16 : 0.06;
+    const buf = audio.createBuffer(1, Math.floor(audio.sampleRate * len), audio.sampleRate);
+    const data = buf.getChannelData(0);
+    for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+    const src = new AudioBufferSourceNode(audio, { buffer: buf });
+    const filter = new BiquadFilterNode(audio, { type: kind === 1 ? 'bandpass' : 'highpass', frequency: kind === 1 ? 1800 : 7000 });
+    const gain = new GainNode(audio, { gain: vol * 0.8 });
+    gain.gain.exponentialRampToValueAtTime(0.001, now + len);
+    src.connect(filter).connect(gain).connect(speaker);
+    src.start(now);
+  } else {
+    // Tom
+    const osc = new OscillatorNode(audio, { frequency: 220 + (note % 12) * 18 });
+    const gain = new GainNode(audio, { gain: vol });
+    osc.frequency.exponentialRampToValueAtTime(90, now + 0.18);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+    osc.connect(gain).connect(speaker);
+    osc.start(now);
+    osc.stop(now + 0.24);
+  }
 }
 
 function noteOff(key) {
@@ -79,10 +146,17 @@ function noteOff(key) {
 function noteOn(key, note, velocity) {
   noteOff(key);
   if (!$('sound').checked) return;
+  const preset = $('voice').value;
+  if (preset === 'drums') { playDrum(note, velocity); return; }
   const frequency = 440 * 2 ** ((note - 69) / 12);
-  const oscillator = new OscillatorNode(audio, { type: 'triangle', frequency, detune: bend * 100 });
+  const oscillator = new OscillatorNode(audio, {
+    type: preset === 'arcade' ? 'square' : 'triangle',
+    frequency,
+    detune: bend * 100,
+  });
   const gain = new GainNode(audio, { gain: 0 });
-  gain.gain.setTargetAtTime(0.3 * velocity / 127, audio.currentTime, 0.004);
+  const peak = (preset === 'arcade' ? 0.18 : 0.3) * velocity / 127;
+  gain.gain.setTargetAtTime(peak, audio.currentTime, 0.004);
   oscillator.connect(gain).connect(speaker);
   oscillator.start();
   voices.set(key, { oscillator, gain });
@@ -162,6 +236,8 @@ function disconnect(text) {
   silence();
   $('main').hidden = true;
   $('chase').disabled = true;
+  $('fw-badge').hidden = true;
+  $('led-warn').hidden = true;
   status(text);
 }
 
@@ -170,10 +246,17 @@ $('connect').onclick = async () => {
   startAudio();
   try {
     board = await connectBoard({ onMessage, onGone: () => disconnect('The board was unplugged') });
+    ledSource = await board.getSetting(0);
     controls = await board.getControls();
     showPads();
     $('main').hidden = false;
     $('chase').disabled = false;
+    const fw = board.deviceInfo?.firmwareVersion;
+    if (fw) {
+      $('fw-badge').textContent = `FW v${fw}`;
+      $('fw-badge').hidden = false;
+    }
+    $('led-warn').hidden = (ledSource & 1) !== 0;
     status('Connected. Press some buttons!');
   } catch (error) {
     disconnect(error.message);
@@ -184,6 +267,7 @@ $('sound').onchange = () => { if (!$('sound').checked) silence(); };
 
 $('chase').onclick = async () => {
   const target = board;
+  $('led-warn').hidden = (ledSource & 1) !== 0;
   $('chase').disabled = true;
   for (const control of controls) {
     if (board !== target) return;
